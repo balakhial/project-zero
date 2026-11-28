@@ -10,6 +10,8 @@ class_name ChapterDefinition
 @export var floor_y: float = 690.0
 @export var spawn_position: Vector2 = Vector2(120.0, 620.0)
 @export var exit_position: Vector2 = Vector2(2500.0, 640.0)
+@export var save_bounds: Rect2 = Rect2(0.0, 0.0, 2600.0, 720.0)
+@export var camera_bounds: Rect2 = Rect2(0.0, 0.0, 2600.0, 720.0)
 @export_group("Gameplay Layout")
 @export var crate_position: Vector2 = Vector2(470.0, 634.0)
 @export var gate_position: Vector2 = Vector2(1150.0, 660.0)
@@ -20,6 +22,3 @@ class_name ChapterDefinition
 @export var hide_spot_positions: Array[Vector2] = [Vector2(1410.0, 660.0), Vector2(1990.0, 660.0)]
 @export var cinematic_trigger_position: Vector2 = Vector2(1530.0, 640.0)
 @export var cinematic_focus_position: Vector2 = Vector2(1740.0, 555.0)
-@export_group("")
-@export var save_bounds: Rect2 = Rect2(0.0, 0.0, 2600.0, 720.0)
-@export var camera_bounds: Rect2 = Rect2(0.0, 0.0, 2600.0, 720.0)
