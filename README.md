@@ -15,7 +15,9 @@ An original 2D cinematic puzzle-platformer prototype built with Godot 4.
 - Contextual on-screen interaction prompt, with cabinet hiding implemented through the shared contract
 - Two reusable cabinet hide spots let the player break line of sight and escape an active chase
 - Reusable checkpoint beacon with persistent save data; the latest activated respawn position survives scene reloads and game restarts
-- Versioned save data stored in Godot's `user://project_zero_save.cfg` location, separate from project files
+- Versioned, chapter-scoped save data stored in Godot's `user://project_zero_save.cfg` location, separate from project files
+- Persistent puzzle flags for reusable devices such as auxiliary levers
+- Completed-chapter tracking ready for a future chapter unlock flow
 - Reusable lever interaction with independent gate-control requests, allowing multiple puzzle devices to control one gate without overwriting each other
 - Chapter exit trigger and completion state
 - Central GameManager autoload for run state, failure, completion, restart, and progress persistence
