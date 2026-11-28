@@ -5,21 +5,15 @@ const CROUCH_SPEED := 125.0
 const JUMP_VELOCITY := -410.0
 const PUSH_IMPULSE := 24.0
 
+const PLAYER_VISUAL_SCRIPT = preload("res://scripts/player_visuals.gd")
+
 var visuals: Node2D
-var torso: Polygon2D
-var head: Polygon2D
-var left_arm: Polygon2D
-var right_arm: Polygon2D
-var left_leg: Polygon2D
-var right_leg: Polygon2D
 var body_collision: CollisionShape2D
 var body_capsule: CapsuleShape2D
 var is_crouching := false
 var is_hidden := false
 var cinematic_lock := false
 var active_hide_spot: Node2D
-var _clock := 0.0
-var _walk_clock := 0.0
 var _footstep_timer := 0.0
 var interaction_prompt: Label
 var _current_interactable: Node
@@ -39,41 +33,8 @@ func _ready() -> void:
 
 	visuals = Node2D.new()
 	visuals.name = "CharacterVisuals"
+	visuals.set_script(PLAYER_VISUAL_SCRIPT)
 	add_child(visuals)
-
-	left_leg = _make_limb(
-		PackedVector2Array([Vector2(-3, -1), Vector2(3, -1), Vector2(5, 17), Vector2(-2, 17)]),
-		Color(0.12, 0.14, 0.15), Vector2(-5, -13)
-	)
-	right_leg = _make_limb(
-		PackedVector2Array([Vector2(-3, -1), Vector2(3, -1), Vector2(5, 17), Vector2(-2, 17)]),
-		Color(0.09, 0.11, 0.12), Vector2(5, -13)
-	)
-	left_arm = _make_limb(
-		PackedVector2Array([Vector2(-3, -2), Vector2(3, -1), Vector2(5, 16), Vector2(0, 18)]),
-		Color(0.65, 0.13, 0.11), Vector2(-10, -37)
-	)
-	right_arm = _make_limb(
-		PackedVector2Array([Vector2(-3, -1), Vector2(3, -2), Vector2(5, 18), Vector2(0, 16)]),
-		Color(0.72, 0.14, 0.11), Vector2(10, -37)
-	)
-
-	torso = Polygon2D.new()
-	torso.polygon = PackedVector2Array([
-		Vector2(-10, -44), Vector2(10, -44), Vector2(13, -29),
-		Vector2(9, -10), Vector2(11, 0), Vector2(-11, 0),
-		Vector2(-9, -10), Vector2(-13, -29)
-	])
-	torso.color = Color(0.78, 0.16, 0.12)
-	visuals.add_child(torso)
-
-	head = Polygon2D.new()
-	head.polygon = PackedVector2Array([
-		Vector2(-8, -57), Vector2(8, -57), Vector2(10, -46),
-		Vector2(5, -40), Vector2(-6, -40), Vector2(-10, -47)
-	])
-	head.color = Color(0.10, 0.11, 0.13)
-	visuals.add_child(head)
 
 	var camera := Camera2D.new()
 	camera.position = Vector2(0, -105)
@@ -96,14 +57,6 @@ func _ready() -> void:
 	interaction_prompt.add_theme_color_override("font_color", Color(0.72, 0.82, 0.76, 0.95))
 	interaction_prompt.visible = false
 	ui_layer.add_child(interaction_prompt)
-
-func _make_limb(points: PackedVector2Array, tint: Color, pivot: Vector2) -> Polygon2D:
-	var limb := Polygon2D.new()
-	limb.polygon = points
-	limb.color = tint
-	limb.position = pivot
-	visuals.add_child(limb)
-	return limb
 
 func _physics_process(delta: float) -> void:
 	if not GameManager.is_run_active():
@@ -218,7 +171,6 @@ func _update_crouch() -> void:
 	is_crouching = wants_crouch
 	body_capsule.height = 32.0 if is_crouching else 48.0
 	body_collision.position.y = -16.0 if is_crouching else -24.0
-	visuals.scale.y = 0.72 if is_crouching else 1.0
 
 func _push_rigid_bodies(direction: float) -> void:
 	if is_zero_approx(direction):
@@ -234,38 +186,6 @@ func _push_rigid_bodies(direction: float) -> void:
 				body.apply_central_impulse(Vector2(direction * PUSH_IMPULSE, -1.5))
 
 func _process(delta: float) -> void:
-	_clock += delta
-	var moving := absf(velocity.x) > 8.0
-	if moving and is_on_floor():
-		_walk_clock += delta * (7.0 if is_crouching else 10.5)
 	if absf(velocity.x) > 1.0:
 		visuals.scale.x = signf(velocity.x)
-		if is_crouching:
-			visuals.scale.y = 0.72
-
-	if is_crouching:
-		left_leg.rotation = lerpf(left_leg.rotation, -0.8, delta * 8.0)
-		right_leg.rotation = lerpf(right_leg.rotation, 0.8, delta * 8.0)
-		left_arm.rotation = lerpf(left_arm.rotation, -0.2, delta * 8.0)
-		right_arm.rotation = lerpf(right_arm.rotation, 0.2, delta * 8.0)
-		torso.rotation = lerpf(torso.rotation, 0.10, delta * 8.0)
-	elif not is_on_floor():
-		left_leg.rotation = lerpf(left_leg.rotation, -0.55, delta * 9.0)
-		right_leg.rotation = lerpf(right_leg.rotation, 0.55, delta * 9.0)
-		left_arm.rotation = lerpf(left_arm.rotation, -0.75, delta * 9.0)
-		right_arm.rotation = lerpf(right_arm.rotation, 0.75, delta * 9.0)
-		torso.rotation = lerpf(torso.rotation, -0.06, delta * 7.0)
-	elif moving:
-		left_leg.rotation = sin(_walk_clock) * (0.32 if is_crouching else 0.55)
-		right_leg.rotation = sin(_walk_clock + PI) * (0.32 if is_crouching else 0.55)
-		left_arm.rotation = sin(_walk_clock + PI) * 0.38
-		right_arm.rotation = sin(_walk_clock) * 0.38
-		torso.rotation = sin(_walk_clock * 2.0) * 0.025
-	else:
-		var breath := sin(_clock * 2.0)
-		left_leg.rotation = lerpf(left_leg.rotation, 0.0, delta * 8.0)
-		right_leg.rotation = lerpf(right_leg.rotation, 0.0, delta * 8.0)
-		left_arm.rotation = lerpf(left_arm.rotation, -0.04, delta * 5.0)
-		right_arm.rotation = lerpf(right_arm.rotation, 0.04, delta * 5.0)
-		torso.rotation = breath * 0.012
-		head.position.y = sin(_clock * 2.0) * 0.7
+	visuals.call("update_pose", delta, velocity.x, is_on_floor(), is_crouching)
