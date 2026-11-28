@@ -19,6 +19,7 @@ var is_hidden := false
 var active_hide_spot: Node2D
 var _clock := 0.0
 var _walk_clock := 0.0
+var _footstep_timer := 0.0
 
 func _ready() -> void:
 	add_to_group("player")
@@ -117,6 +118,16 @@ func _physics_process(delta: float) -> void:
 
 	move_and_slide()
 	_push_rigid_bodies(direction)
+	_emit_footstep_noise(delta)
+
+func _emit_footstep_noise(delta: float) -> void:
+	_footstep_timer = maxf(_footstep_timer - delta, 0.0)
+	if not is_on_floor() or absf(velocity.x) < 35.0 or _footstep_timer > 0.0:
+		return
+
+	var loudness := 135.0 if is_crouching else 285.0
+	_footstep_timer = 0.68 if is_crouching else 0.46
+	GameManager.report_noise(global_position, loudness)
 
 func _try_enter_hide_spot() -> bool:
 	for node in get_tree().get_nodes_in_group("hide_spot"):
