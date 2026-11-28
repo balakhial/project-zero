@@ -95,7 +95,7 @@ func _on_run_state_changed(state: String) -> void:
 		GameManager.STATE_CAUGHT:
 			_show_status("SIGNAL LOST  /  REINITIALIZING", Color(0.92, 0.27, 0.19))
 		GameManager.STATE_COMPLETED:
-			_show_status("CHAPTER 01  /  COMPLETE", Color(0.52, 0.84, 0.68))
+			_show_status(GameManager.chapter_title + "  /  COMPLETE", Color(0.52, 0.84, 0.68))
 
 func _show_status(message: String, tint: Color) -> void:
 	if is_instance_valid(active_tween) and active_tween.is_running():
