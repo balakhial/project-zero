@@ -4,6 +4,8 @@ signal state_changed(is_active: bool)
 
 const INTERACTION_RANGE := 105.0
 
+@export var persistence_id := "station_gate_aux_lever"
+
 var target_gate: Node2D
 var source_key: StringName = &"manual_lever"
 var is_active := false
@@ -13,11 +15,15 @@ var status_label: Label
 
 func _ready() -> void:
 	add_to_group("interactable")
+	is_active = GameManager.get_puzzle_flag(persistence_id, false)
 	_build_visuals()
 
 func configure(gate: Node2D, request_key: StringName = &"manual_lever") -> void:
 	target_gate = gate
 	source_key = request_key
+	if is_active and is_instance_valid(target_gate) and target_gate.has_method("set_open"):
+		target_gate.call("set_open", true, source_key)
+	_update_visuals()
 
 func can_interact(actor: Node2D) -> bool:
 	return is_instance_valid(actor) and actor.global_position.distance_to(global_position) <= INTERACTION_RANGE
@@ -27,6 +33,7 @@ func get_interaction_prompt(_actor: Node2D) -> String:
 
 func interact(_actor: Node2D) -> void:
 	is_active = not is_active
+	GameManager.set_puzzle_flag(persistence_id, is_active)
 	if is_instance_valid(target_gate) and target_gate.has_method("set_open"):
 		target_gate.call("set_open", is_active, source_key)
 	_update_visuals()
