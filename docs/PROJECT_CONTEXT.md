@@ -1,0 +1,88 @@
+# PROJECT ZERO — Project Context
+
+Last updated: 2026-11-28
+
+## Purpose and creative direction
+PROJECT ZERO is an original 2D cinematic puzzle-platformer prototype built with Godot 4. Its intended presentation is a restrained, atmospheric silhouette style inspired by the mood, lighting, framing, and environmental storytelling of cinematic puzzle-platformers such as INSIDE. The project must remain an original work: do not copy proprietary characters, assets, levels, or exact compositions.
+
+## Development environment
+- Engine: Godot 4.7.2 stable
+- OS: Windows 10
+- Renderer: Compatibility / OpenGL 3.3
+- GPU: Intel UHD Graphics 730
+- Local project directory: `E:\Game Development\ProjectZero_Godot_Prototype`
+- Git repository: `https://github.com/balakhial/project-zero`
+- Main branch: `main`
+- Main scene: `res://scenes/main.tscn`
+- Autoload: `GameManager = res://scripts/game_manager.gd`
+
+## Current implemented systems
+The repository's README and current source establish these existing systems:
+- Data-driven Chapter 01 definition and procedural assembly of the station environment.
+- Character movement, running, jumping, crouching, and procedural character animation.
+- Pushable physics crate, pressure plate, and animated security shutter.
+- Guard patrol, hearing/noise investigation, line-of-sight vision, chase, capture, and retry flow.
+- Hiding cabinets and a shared interactable contract for nearby objects.
+- Checkpoints and persistent chapter-scoped save data in `user://project_zero_save.cfg`.
+- Persistent puzzle flags, reusable levers, and gate-control requests.
+- Generator panel, circuit breaker, power lamps, and security cameras.
+- Chapter exit/completion, cinematic director, chapter title presentation, letterbox bars, and failure/completion overlays.
+- Ambient dust particles and environmental presentation.
+- Central GameManager for run state, failure, completion, restart, and save/progress persistence.
+
+## Player character visual work
+- `scripts/player.gd` owns movement, physics, crouching, pushing, interactions, hide behavior, and traversal state.
+- `scripts/player_visuals.gd` draws the protagonist procedurally in Godot rather than relying on a temporary sprite.
+- The current character is a side-profile teenage-boy silhouette with dark hair, muted olive outerwear, charcoal trousers, and boots.
+- Procedural poses include idle, walking, crouching, pushing/bracing, jumping ascent, falling, landing compression, and footstep dust.
+- Keep the visual style subdued and readable against dark environments. Maintain separation between gameplay logic and visual drawing.
+
+## Latest traversal feature: ledge mantle
+The latest source change adds an early ledge-mantle implementation:
+- Space attempts a mantle before a normal grounded jump when the character is not crouching.
+- The player casts a vertical ray in front of the character and checks for an upward-facing ledge within a height range of 20–132 pixels.
+- A capsule clearance query checks the target position.
+- During a 0.30-second smoothstep movement, the player collision shape is temporarily disabled and then restored.
+- The visual script receives a climbing flag and blends the arms/upper body into a climbing pose.
+- A GDScript type-inference error involving the ray hit dictionary was fixed by explicitly typing the ledge position and height.
+
+Important: mantle is implemented in source but has NOT yet been confirmed in the user's local Godot runtime. Its ray origin/target geometry, ledge detection, collision restoration, and clearance behavior still need hands-on testing. Do not describe it as runtime-validated.
+
+## Latest relevant source identifiers
+- `scripts/player.gd` latest known blob SHA: `940d738274c0d6a4063733f8c48a4d46b1f5017b`
+- `scripts/player_visuals.gd` latest known blob SHA: `8a2e56fcd0d04ec48237d3941e4ec92940103a4b`
+- `scripts/level_builder.gd` latest inspected blob SHA: `1d5cc2528641cec7317e2af8c8f6edd26b9fb211`
+- `project.godot` blob SHA: `7f8e441fa3558977a2d92e40ff0418fcc7c961ea`
+- Last mantle-related fix commit: `21b02949a7c6b16e18cc18e63bd5b2b981f7b4d8`
+- Earlier mantle implementation commits: `13c41fef8d9acccf486620ec01ac06cc03ff6628`, `c42309ee61620232d5ecf3ffcd6e6f661061a6dc`, `af7b01700f4897e4725d840aa5624e0102ca1b12`
+- Earlier character animation commits include `cbfaffd0bd49b1c1cdc37c5f78356bcf2f5169f4`, `b761cc4749a7f27cff0e71889c4b8d1ad4c882f8`, `17171a01d5ee869fb871e08317b7f7af328eb891`, and `e36312db6de7889b6d6e9c50da88ffc852d4b27c`.
+
+These are historical identifiers from the development handoff. Always fetch current files and SHA before editing; do not assume these SHAs remain current after later commits.
+
+## Next development priorities
+1. Ask the user to run the latest project in Godot and report any parser/runtime errors or mantle behavior problems. Fix reported errors before adding more systems.
+2. Validate mantle on both existing raised platforms and ordinary floor edges. Refine ray placement, ledge-top determination, target offset, clearance test, and collision restoration if needed.
+3. Implement low-obstacle traversal and intentional crouch-under geometry, ensuring the standing capsule cannot pass through low ceilings and the crouched player can.
+4. Improve traversal feedback: clear climbing/landing poses, reliable interaction prompts, and consistent collision/physics transitions.
+5. Continue building reusable environmental puzzle and stealth systems, then move from procedural blockout toward original art, lighting, sound, and level polish.
+6. Keep chapter content data-driven so future chapters can reuse the player, AI, interaction, save, and cinematic systems.
+
+## Collaboration and safe Git workflow
+The user works locally on Windows and expects changes to be committed to GitHub. For every repository change:
+1. Fetch the current target file from `main` and obtain its current blob SHA.
+2. Make the smallest safe change. Preserve unrelated user work.
+3. Use tabs for GDScript indentation.
+4. Update an existing file with its freshly fetched SHA, or create a new file if absent.
+5. Fetch the changed file again to verify its committed contents.
+6. Report the actual commit SHA returned by GitHub; never invent one.
+7. Do not claim the local Godot runtime was tested unless it truly was.
+
+Never use destructive Git operations such as `git reset --hard`, `git clean`, broad restore operations, or deleting stashes. Do not overwrite user-local changes.
+
+To pull the latest main branch in PowerShell:
+```powershell
+cd "E:\Game Development\ProjectZero_Godot_Prototype"
+git pull origin main
+```
+
+Then open the project in Godot and press F5. The user should report the complete error text if Godot shows an error.
