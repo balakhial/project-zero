@@ -3,7 +3,7 @@
 An original 2D cinematic puzzle-platformer prototype built with Godot 4.
 
 ## Current milestone — Chapter 01: The Silent Station
-- Cinematic station blockout with distant tunnel and signage
+- Data-driven chapter definition resource for chapter identity, world dimensions, spawn/exit points, save bounds, and objective text\n- Cinematic station blockout with distant tunnel and signage
 - Player movement, jump, crouch, and procedural movement poses
 - Pushable physics crate
 - Pressure plate that opens an animated security shutter
@@ -43,8 +43,8 @@ Push the metal crate onto the floor pressure plate to open the security shutter.
 
 ## Project structure
 - `scenes/` — chapter scene entry points
-- `scripts/main.gd` — chapter assembly and world composition
-- `scripts/game_manager.gd` — global run state, noise events, restart flow, and persistent progress
+- `resources/chapters/` — reusable chapter definition resources\n- `scripts/chapter_definition.gd` — exported chapter metadata and world configuration\n- `scripts/main.gd` — chapter assembly and world composition
+- `scripts/game_manager.gd` — global run state, chapter-aware save validation, noise events, restart flow, and persistent progress
 - `scripts/player.gd` — player movement, crouch, pushing, procedural animation, and generic interaction discovery
 - `scripts/enemy.gd` — patrol, hearing, investigation, vision, chase, and capture behavior
 - `scripts/chapter_exit.gd` — chapter completion trigger
