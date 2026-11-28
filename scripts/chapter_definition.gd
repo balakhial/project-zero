@@ -29,3 +29,4 @@ class_name ChapterDefinition
 @export var cinematic_hold_duration: float = 1.2
 @export var cinematic_trigger_radius: float = 76.0
 @export var cinematic_once_flag: String = "chapter_01_first_reveal_seen"
+@export_range(0.0, 1200.0, 10.0) var cinematic_reveal_noise: float = 520.0
