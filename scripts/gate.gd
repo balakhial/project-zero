@@ -25,10 +25,10 @@ func _ready() -> void:
 
     for i in range(4):
         var bar := ColorRect.new()
-        bar.position = Vector2(-12, -210 + i * 55)
+        bar.position = Vector2(3, 10 + i * 55)
         bar.size = Vector2(24, 5)
         bar.color = Color(0.38, 0.43, 0.40)
-        add_child(bar)
+        gate_visual.add_child(bar)
 
 func set_open(value: bool) -> void:
     if is_open == value:
