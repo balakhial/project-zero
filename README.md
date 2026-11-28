@@ -24,7 +24,7 @@ An original 2D cinematic puzzle-platformer prototype built with Godot 4.
 ## Controls
 - **A / D** or **Left / Right**: Move
 - **Space** or **W**: Jump
-- **Ctrl**, **S**, or **Down**: Crouch / move quietly
+- **C**, **S**, or **Down**: Crouch / move quietly
 - **R**: Restart the chapter
 
 ## First chapter
