@@ -127,11 +127,12 @@ func _try_start_mantle(direction: float) -> bool:
 	if hit.is_empty() or hit.normal.y > -0.65:
 		return false
 
-	var ledge_height := global_position.y - hit.position.y
+	var ledge_position: Vector2 = hit["position"]
+	var ledge_height: float = global_position.y - ledge_position.y
 	if ledge_height < 20.0 or ledge_height > 132.0:
 		return false
 
-	var target_position := Vector2(hit.position.x - facing * 18.0, hit.position.y - 2.0)
+	var target_position := Vector2(ledge_position.x - facing * 18.0, ledge_position.y - 2.0)
 	var clearance := PhysicsShapeQueryParameters2D.new()
 	clearance.shape = body_capsule
 	clearance.transform = Transform2D(0.0, target_position + Vector2(0.0, -24.0))
