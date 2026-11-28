@@ -1,8 +1,5 @@
 extends Node
 
-const INTRO_TITLE := "CHAPTER 01"
-const INTRO_SUBTITLE := "THE SILENT STATION"
-
 var overlay_layer: CanvasLayer
 var top_bar: ColorRect
 var bottom_bar: ColorRect
@@ -41,7 +38,7 @@ func _build_overlay() -> void:
 	root.add_child(bottom_bar)
 
 	title_label = Label.new()
-	title_label.text = INTRO_TITLE
+	title_label.text = GameManager.chapter_title
 	title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	title_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
@@ -55,7 +52,7 @@ func _build_overlay() -> void:
 	root.add_child(title_label)
 
 	subtitle_label = Label.new()
-	subtitle_label.text = INTRO_SUBTITLE
+	subtitle_label.text = GameManager.chapter_subtitle
 	subtitle_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	subtitle_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	subtitle_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
