@@ -22,6 +22,9 @@ func configure(gate: Node2D) -> void:
 		target_gate.call("set_open", true, &"generator_power")
 	_update_visuals()
 
+func is_power_available() -> bool:
+	return is_powered
+
 func can_interact(actor: Node2D) -> bool:
 	return is_instance_valid(actor) and actor.global_position.distance_to(global_position) <= INTERACTION_RANGE
 
