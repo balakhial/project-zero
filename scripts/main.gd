@@ -1,12 +1,17 @@
 extends Node2D
 
 const PLAYER_SCRIPT = preload("res://scripts/player.gd")
+const CRATE_SCRIPT = preload("res://scripts/crate.gd")
+const PLATE_SCRIPT = preload("res://scripts/pressure_plate.gd")
+const GATE_SCRIPT = preload("res://scripts/gate.gd")
 const WORLD_WIDTH := 2600.0
 const FLOOR_Y := 690.0
 
 func _ready() -> void:
     _setup_input()
     _make_world()
+    _make_puzzle()
+    _make_atmosphere()
 
 func _setup_input() -> void:
     _bind_key("move_left", KEY_A)
@@ -15,6 +20,7 @@ func _setup_input() -> void:
     _bind_key("move_right", KEY_RIGHT)
     _bind_key("jump", KEY_SPACE)
     _bind_key("jump", KEY_W)
+    _bind_key("restart", KEY_R)
 
 func _bind_key(action: String, key: Key) -> void:
     if not InputMap.has_action(action):
@@ -22,6 +28,10 @@ func _bind_key(action: String, key: Key) -> void:
     var event := InputEventKey.new()
     event.physical_keycode = key
     InputMap.action_add_event(action, event)
+
+func _unhandled_input(event: InputEvent) -> void:
+    if event.is_action_pressed("restart"):
+        get_tree().reload_current_scene()
 
 func _make_world() -> void:
     _rect(Vector2.ZERO, Vector2(WORLD_WIDTH, 720), Color(0.018, 0.029, 0.039))
@@ -36,7 +46,7 @@ func _make_world() -> void:
         _rect(Vector2(x - 18, 92), Vector2(18, 500), Color(0.065, 0.082, 0.088))
         _rect(Vector2(x + 118, 92), Vector2(12, 500), Color(0.055, 0.071, 0.078))
 
-    # Ceiling beams, cold strip lights and warning panels.
+    # Ceiling beams and cold strip lights.
     _rect(Vector2(0, 78), Vector2(WORLD_WIDTH, 18), Color(0.085, 0.105, 0.108))
     _rect(Vector2(0, 103), Vector2(WORLD_WIDTH, 5), Color(0.11, 0.14, 0.14))
     for i in range(9):
@@ -53,7 +63,7 @@ func _make_world() -> void:
     for i in range(53):
         _rect(Vector2(i * 50.0, 678), Vector2(25, 3), Color(0.25, 0.20, 0.12))
 
-    # A distant tunnel mouth creates a strong visual destination.
+    # Distant tunnel mouth.
     _rect(Vector2(2070, 230), Vector2(420, 370), Color(0.012, 0.019, 0.025))
     _rect(Vector2(2085, 245), Vector2(390, 355), Color(0.025, 0.035, 0.041))
     _rect(Vector2(2100, 260), Vector2(8, 330), Color(0.12, 0.15, 0.15))
@@ -73,25 +83,68 @@ func _make_world() -> void:
     player.position = Vector2(120, 620)
     add_child(player)
 
+func _make_puzzle() -> void:
+    # The crate is a real physics body the player can push.
+    var crate := RigidBody2D.new()
+    crate.set_script(CRATE_SCRIPT)
+    crate.position = Vector2(470, 634)
+    add_child(crate)
+
+    # The pressure plate opens the security shutter while the crate is on it.
+    var gate := Node2D.new()
+    gate.set_script(GATE_SCRIPT)
+    gate.position = Vector2(1150, 660)
+    add_child(gate)
+
+    var plate := Area2D.new()
+    plate.set_script(PLATE_SCRIPT)
+    plate.position = Vector2(760, 650)
+    add_child(plate)
+    plate.configure(gate)
+
+    var objective := Label.new()
+    objective.text = "OBJECTIVE  /  Find a way through the security shutter"
+    objective.position = Vector2(28, 88)
+    objective.add_theme_font_size_override("font_size", 13)
+    objective.add_theme_color_override("font_color", Color(0.65, 0.70, 0.67))
     var ui := CanvasLayer.new()
     add_child(ui)
-    var title := Label.new()
-    title.text = "PROJECT ZERO   /   CHAPTER 01: THE SILENT STATION"
-    title.position = Vector2(28, 22)
-    title.add_theme_font_size_override("font_size", 17)
-    title.add_theme_color_override("font_color", Color(0.72, 0.78, 0.77))
-    ui.add_child(title)
+    ui.add_child(objective)
 
-    var controls := Label.new()
-    controls.text = "A / D  or  ARROWS   MOVE          SPACE  JUMP"
-    controls.position = Vector2(30, 52)
-    controls.add_theme_font_size_override("font_size", 12)
-    controls.add_theme_color_override("font_color", Color(0.48, 0.57, 0.57))
-    ui.add_child(controls)
+func _make_atmosphere() -> void:
+    # Slow, subtle dust motes drifting through the station air.
+    var dust := GPUParticles2D.new()
+    dust.name = "StationDust"
+    dust.position = Vector2(640, 360)
+    dust.amount = 42
+    dust.lifetime = 9.0
+    dust.preprocess = 4.0
+    dust.visibility_rect = Rect2(-700, -330, 1400, 660)
+    var material := ParticleProcessMaterial.new()
+    material.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+    material.emission_box_extents = Vector3(680, 300, 0)
+    material.direction = Vector3(-0.2, -0.15, 0)
+    material.spread = 35.0
+    material.initial_velocity_min = 3.0
+    material.initial_velocity_max = 10.0
+    material.gravity = Vector3(-1.5, -0.5, 0)
+    material.scale_min = 0.5
+    material.scale_max = 1.3
+    material.color = Color(0.58, 0.66, 0.64, 0.28)
+    dust.process_material = material
+    var dot := QuadMesh.new()
+    dot.size = Vector2(2.0, 2.0)
+    dust.draw_pass_1 = dot
+    add_child(dust)
+
+    # A gentle global grade keeps the scene subdued and cinematic.
+    var grade := CanvasModulate.new()
+    grade.color = Color(0.82, 0.88, 0.90)
+    add_child(grade)
 
 func _make_sign(pos: Vector2, heading: String, subheading: String) -> void:
     _rect(pos, Vector2(190, 66), Color(0.025, 0.037, 0.042))
-    _rect(pos + Vector2(0, 0), Vector2(190, 3), Color(0.32, 0.39, 0.37))
+    _rect(pos, Vector2(190, 3), Color(0.32, 0.39, 0.37))
     var top := Label.new()
     top.text = heading
     top.position = pos + Vector2(12, 8)
