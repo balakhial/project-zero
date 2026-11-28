@@ -20,6 +20,7 @@ var investigation_target := Vector2.ZERO
 var investigation_time := 0.0
 
 func _ready() -> void:
+	add_to_group("security_guard")
 	name = "StationGuard"
 	collision_layer = 2
 	collision_mask = 1
@@ -141,6 +142,16 @@ func _physics_process(delta: float) -> void:
 	if state == "chase" and is_instance_valid(player):
 		if global_position.distance_to(player.global_position) <= CATCH_DISTANCE:
 			_catch_player()
+
+func on_security_alert(last_seen_position: Vector2) -> void:
+	if caught or state == "chase":
+		return
+	state = "investigate"
+	investigation_target = last_seen_position
+	investigation_time = 5.5
+	alert_label.text = "SECURITY ALERT  /  INVESTIGATING"
+	alert_label.visible = true
+	sight_line.default_color = Color(0.95, 0.30, 0.16, 0.62)
 
 func _on_noise_emitted(noise_position: Vector2, loudness: float) -> void:
 	if caught or state == "chase":
