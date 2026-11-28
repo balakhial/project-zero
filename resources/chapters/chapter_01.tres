@@ -32,3 +32,4 @@ cinematic_pan_duration = 0.8
 cinematic_hold_duration = 1.2
 cinematic_trigger_radius = 76.0
 cinematic_once_flag = "chapter_01_first_reveal_seen"
+cinematic_reveal_noise = 520.0
