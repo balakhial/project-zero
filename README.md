@@ -9,6 +9,7 @@ An original 2D cinematic puzzle-platformer prototype built with Godot 4.
 - Pressure plate that opens an animated security shutter
 - Patrol guard with directional vision, line-of-sight checks, chase behavior, and caught/retry loop
 - Crouching reduces the guard's detection range
+- Two reusable cabinet hide spots let the player break line of sight and escape an active chase
 - Chapter exit trigger and completion state
 - Central GameManager autoload for run state, failure, completion, and restart
 - Subtle ambient dust particles
@@ -25,10 +26,11 @@ An original 2D cinematic puzzle-platformer prototype built with Godot 4.
 - **A / D** or **Left / Right**: Move
 - **Space** or **W**: Jump
 - **C**, **S**, or **Down**: Crouch / move quietly
+- **E**: Enter or leave a nearby hiding cabinet
 - **R**: Restart the chapter
 
 ## First chapter
-Push the metal crate onto the floor pressure plate to open the security shutter. Move through the guard corridor; crouching reduces the guard's detection range. Reach the illuminated exit at the far end of the station. Being caught restarts the chapter.
+Push the metal crate onto the floor pressure plate to open the security shutter. Move through the guard corridor; crouching reduces the guard's detection range, and press E beside a cabinet to hide and break pursuit. Reach the illuminated exit at the far end of the station. Being caught restarts the chapter.
 
 ## Project structure
 - `scenes/` — Godot scenes
@@ -37,6 +39,7 @@ Push the metal crate onto the floor pressure plate to open the security shutter.
 - `scripts/player.gd` — player movement, crouch, pushing, and procedural animation
 - `scripts/enemy.gd` — patrol, vision, chase, and capture behavior
 - `scripts/chapter_exit.gd` — chapter completion trigger
+- `scripts/hide_spot.gd` — reusable hiding cabinet and occupancy logic
 - `scripts/crate.gd` — reusable pushable physics crate
 - `scripts/pressure_plate.gd` — reusable weight-sensitive trigger
 - `scripts/gate.gd` — animated security shutter
