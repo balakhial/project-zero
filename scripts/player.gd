@@ -22,6 +22,7 @@ var _walk_clock := 0.0
 var _footstep_timer := 0.0
 var interaction_prompt: Label
 var _current_interactable: Node
+var camera_bounds := Rect2(0.0, 0.0, 2600.0, 720.0)
 
 func _ready() -> void:
 	add_to_group("player")
@@ -77,9 +78,10 @@ func _ready() -> void:
 	camera.position = Vector2(0, -105)
 	camera.position_smoothing_enabled = true
 	camera.position_smoothing_speed = 5.0
-	camera.limit_left = 0
-	camera.limit_right = 2600
-	camera.limit_bottom = 720
+	camera.limit_left = int(camera_bounds.position.x)
+	camera.limit_top = int(camera_bounds.position.y)
+	camera.limit_right = int(camera_bounds.end.x)
+	camera.limit_bottom = int(camera_bounds.end.y)
 	add_child(camera)
 	camera.make_current()
 
