@@ -11,3 +11,4 @@ class_name ChapterDefinition
 @export var spawn_position: Vector2 = Vector2(120.0, 620.0)
 @export var exit_position: Vector2 = Vector2(2500.0, 640.0)
 @export var save_bounds: Rect2 = Rect2(0.0, 0.0, 2600.0, 720.0)
+@export var camera_bounds: Rect2 = Rect2(0.0, 0.0, 2600.0, 720.0)
