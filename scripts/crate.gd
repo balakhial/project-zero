@@ -1,0 +1,37 @@
+extends RigidBody2D
+
+func _ready() -> void:
+    name = "PushableCrate"
+    add_to_group("pushable")
+    mass = 2.0
+    gravity_scale = 1.0
+    lock_rotation = true
+    continuous_cd = true
+    var physics := PhysicsMaterial.new()
+    physics.friction = 1.0
+    physics.bounce = 0.0
+    physics_material_override = physics
+
+    var collision := CollisionShape2D.new()
+    var shape := RectangleShape2D.new()
+    shape.size = Vector2(52, 52)
+    collision.shape = shape
+    add_child(collision)
+
+    var face := ColorRect.new()
+    face.position = Vector2(-26, -26)
+    face.size = Vector2(52, 52)
+    face.color = Color(0.22, 0.25, 0.24)
+    add_child(face)
+
+    var inset := ColorRect.new()
+    inset.position = Vector2(-21, -21)
+    inset.size = Vector2(42, 42)
+    inset.color = Color(0.15, 0.18, 0.18)
+    add_child(inset)
+
+    var stripe := ColorRect.new()
+    stripe.position = Vector2(-18, -3)
+    stripe.size = Vector2(36, 6)
+    stripe.color = Color(0.42, 0.32, 0.20)
+    add_child(stripe)
