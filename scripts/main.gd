@@ -108,6 +108,7 @@ func _make_world() -> void:
 	var player := CharacterBody2D.new()
 	player.set_script(PLAYER_SCRIPT)
 	player.position = GameManager.checkpoint_position
+	player.camera_bounds = CHAPTER_CONFIG.camera_bounds
 	add_child(player)
 
 func _make_puzzle() -> void:
