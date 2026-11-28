@@ -105,7 +105,7 @@ func _physics_process(delta: float) -> void:
 	if not is_instance_valid(player):
 		player = get_tree().get_first_node_in_group("player") as CharacterBody2D
 
-	if is_instance_valid(player) and player.is_hidden and state != "patrol":
+	if is_instance_valid(player) and bool(player.get("is_hidden")) and state != "patrol":
 		state = "patrol"
 		alert_label.visible = false
 		sight_line.default_color = Color(0.75, 0.18, 0.12, 0.24)
@@ -189,7 +189,7 @@ func _can_see_player() -> bool:
 	if not is_instance_valid(player) or player.is_hidden:
 		return false
 	var to_player := player.global_position - global_position
-	var effective_range := CROUCH_DETECTION_RANGE if player.is_crouching else DETECTION_RANGE
+	var effective_range := CROUCH_DETECTION_RANGE if bool(player.get("is_crouching")) else DETECTION_RANGE
 	if absf(to_player.x) > effective_range or absf(to_player.y) > 125.0:
 		return false
 	if to_player.x * facing < 0.0:
