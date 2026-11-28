@@ -150,7 +150,7 @@ func _find_nearest_interactable() -> Node:
 	var nearest_distance := INF
 
 	for node in get_tree().get_nodes_in_group("interactable"):
-		if not is_instance_valid(node) or not node.has_method("can_interact"):
+		if not is_instance_valid(node) or not node.has_method("can_interact") or not node.has_method("interact"):
 			continue
 		if not bool(node.call("can_interact", self)):
 			continue
@@ -192,6 +192,10 @@ func set_hidden_state(hidden: bool, spot: Node2D = null) -> void:
 	if hidden:
 		is_crouching = false
 		velocity = Vector2.ZERO
+	else:
+		body_capsule.height = 48.0
+		body_collision.position.y = -24.0
+		visuals.scale.y = 1.0
 
 func _apply_gravity(delta: float) -> void:
 	if not is_on_floor():
