@@ -1,0 +1,158 @@
+extends Node2D
+
+# Procedural side-profile character artwork. The node origin is the character's feet.
+const COAT := Color(0.27, 0.31, 0.27)
+const COAT_LIGHT := Color(0.39, 0.42, 0.34)
+const COAT_DARK := Color(0.17, 0.21, 0.19)
+const TROUSERS := Color(0.105, 0.13, 0.135)
+const BOOTS := Color(0.055, 0.071, 0.075)
+const SKIN := Color(0.39, 0.35, 0.29)
+const HAIR := Color(0.045, 0.055, 0.057)
+const SEAM := Color(0.49, 0.43, 0.31)
+
+var _walk_phase := 0.0
+var _idle_phase := 0.0
+var _move_blend := 0.0
+var _crouch_blend := 0.0
+var _air_blend := 0.0
+
+func update_pose(delta: float, horizontal_speed: float, grounded: bool, crouched: bool) -> void:
+	var moving := absf(horizontal_speed) > 8.0 and grounded and not crouched
+	if moving:
+		_walk_phase += delta * 10.2
+	_idle_phase += delta
+	_move_blend = move_toward(_move_blend, 1.0 if moving else 0.0, delta * 7.0)
+	_crouch_blend = move_toward(_crouch_blend, 1.0 if crouched else 0.0, delta * 9.0)
+	_air_blend = move_toward(_air_blend, 0.0 if grounded else 1.0, delta * 8.0)
+	queue_redraw()
+
+func _draw() -> void:
+	var crouch := _crouch_blend
+	var air := _air_blend
+	var stride := sin(_walk_phase) * 7.0 * _move_blend
+	var idle_bob := sin(_idle_phase * 2.0) * 0.45 * (1.0 - _move_blend) * (1.0 - crouch)
+	var drop := crouch * 10.0
+	var hip := Vector2(-1.0, -24.0 + drop * 0.65 + idle_bob)
+	var shoulder := Vector2(0.0, -40.0 + drop + idle_bob)
+	var head_center := Vector2(2.5, -51.0 + drop + idle_bob - air * 1.5)
+
+	_draw_shadow()
+	_draw_back_leg(hip, stride, crouch, air)
+	_draw_back_arm(shoulder, stride, crouch, air)
+	_draw_coat(shoulder, hip, crouch, air)
+	_draw_front_leg(hip, stride, crouch, air)
+	_draw_front_arm(shoulder, stride, crouch, air)
+	_draw_head(head_center, crouch, air)
+
+func _draw_shadow() -> void:
+	var points := PackedVector2Array()
+	for index in range(20):
+		var angle := TAU * float(index) / 20.0
+		points.append(Vector2(cos(angle) * 13.0, -0.4 + sin(angle) * 2.3))
+	draw_colored_polygon(points, Color(0.008, 0.012, 0.013, 0.42))
+
+func _draw_back_leg(hip: Vector2, stride: float, crouch: float, air: float) -> void:
+	var knee := hip + Vector2(-5.0 - stride * 0.34, 11.0 - crouch * 1.0 - air * 2.0)
+	var ankle := Vector2(-5.0 - stride, -1.0 - air * 6.0)
+	_draw_segment(hip + Vector2(-2, 0), knee, 7.0, TROUSERS.darkened(0.18))
+	_draw_segment(knee, ankle, 5.7, TROUSERS.darkened(0.12))
+	_draw_boot(ankle + Vector2(-1.0, 0.0), true)
+
+func _draw_front_leg(hip: Vector2, stride: float, crouch: float, air: float) -> void:
+	var knee := hip + Vector2(5.0 + stride * 0.34, 10.0 - crouch * 2.0 - air * 1.5)
+	var ankle := Vector2(5.0 + stride, -1.0 - air * 7.0)
+	_draw_segment(hip + Vector2(2, 0), knee, 7.4, TROUSERS)
+	_draw_segment(knee, ankle, 6.0, TROUSERS.lightened(0.08))
+	_draw_boot(ankle, false)
+
+func _draw_boot(anchor: Vector2, back: bool) -> void:
+	var shade := BOOTS.darkened(0.12) if back else BOOTS
+	var offset := -1.0 if back else 0.0
+	draw_colored_polygon(PackedVector2Array([
+		anchor + Vector2(-3 + offset, -4),
+		anchor + Vector2(3, -4),
+		anchor + Vector2(4, -1),
+		anchor + Vector2(8, 0),
+		anchor + Vector2(7, 2),
+		anchor + Vector2(-4, 2),
+		anchor + Vector2(-5, 0)
+	]), shade)
+	draw_line(anchor + Vector2(-4, 1), anchor + Vector2(7, 1), Color(0.25, 0.27, 0.25), 1.0)
+
+func _draw_back_arm(shoulder: Vector2, stride: float, crouch: float, air: float) -> void:
+	var elbow := shoulder + Vector2(-7.0 - stride * 0.25, 10.0 + crouch * 2.0)
+	var hand := elbow + Vector2(-1.0 + stride * 0.2, 9.0 - air * 2.0)
+	_draw_segment(shoulder + Vector2(-2, 1), elbow, 6.0, COAT_DARK)
+	_draw_segment(elbow, hand, 4.5, COAT_DARK)
+	draw_circle(hand, 2.4, SKIN.darkened(0.12))
+
+func _draw_front_arm(shoulder: Vector2, stride: float, crouch: float, air: float) -> void:
+	var elbow := shoulder + Vector2(7.0 + stride * 0.28, 9.0 + crouch * 2.0 - air * 2.0)
+	var hand := elbow + Vector2(1.5 - stride * 0.2, 9.0 + air * 1.0)
+	_draw_segment(shoulder + Vector2(2, 1), elbow, 6.4, COAT)
+	_draw_segment(elbow, hand, 4.7, COAT_LIGHT.darkened(0.1))
+	draw_circle(hand, 2.5, SKIN)
+
+func _draw_coat(shoulder: Vector2, hip: Vector2, crouch: float, air: float) -> void:
+	var lean := crouch * 3.0 - air * 1.5
+	draw_colored_polygon(PackedVector2Array([
+		shoulder + Vector2(-7.0, -1.0),
+		shoulder + Vector2(5.0, -2.0),
+		shoulder + Vector2(9.0, 5.0),
+		hip + Vector2(7.0 + lean, 2.0),
+		hip + Vector2(4.0, 5.0),
+		hip + Vector2(-7.0, 4.0),
+		hip + Vector2(-9.0, -2.0),
+		shoulder + Vector2(-10.0, 5.0)
+	]), COAT)
+	draw_colored_polygon(PackedVector2Array([
+		shoulder + Vector2(-7.0, 0.0),
+		shoulder + Vector2(3.0, 0.0),
+		shoulder + Vector2(1.0, 7.0),
+		hip + Vector2(-2.0, 1.0),
+		hip + Vector2(-7.0, 2.0)
+	]), COAT_LIGHT.darkened(0.22))
+	draw_line(shoulder + Vector2(3.0, 2.0), hip + Vector2(3.0, 3.0), COAT_DARK, 1.3)
+	draw_line(shoulder + Vector2(-5.0, 8.0), shoulder + Vector2(5.0, 8.0), SEAM.darkened(0.18), 1.0)
+	draw_line(hip + Vector2(-6.0, 3.0), hip + Vector2(6.0, 3.0), COAT_DARK, 1.0)
+	draw_circle(shoulder + Vector2(2.0, 11.0), 1.0, SEAM)
+
+func _draw_head(center: Vector2, crouch: float, air: float) -> void:
+	var head_points := PackedVector2Array([
+		center + Vector2(-6.0, -7.0),
+		center + Vector2(-2.0, -10.0),
+		center + Vector2(4.0, -9.0),
+		center + Vector2(7.0, -5.0),
+		center + Vector2(8.0, -1.0),
+		center + Vector2(11.0, 1.0),
+		center + Vector2(8.0, 3.0),
+		center + Vector2(6.0, 7.0),
+		center + Vector2(-2.0, 8.0),
+		center + Vector2(-7.0, 4.0),
+		center + Vector2(-8.0, -2.0)
+	])
+	draw_colored_polygon(head_points, SKIN)
+	draw_colored_polygon(PackedVector2Array([
+		center + Vector2(-8.0, -2.0),
+		center + Vector2(-7.0, -8.0),
+		center + Vector2(-2.0, -12.0),
+		center + Vector2(4.0, -11.0),
+		center + Vector2(8.0, -7.0),
+		center + Vector2(5.0, -6.0),
+		center + Vector2(1.0, -8.0),
+		center + Vector2(-2.0, -4.0),
+		center + Vector2(-6.0, -3.0)
+	]), HAIR)
+	draw_colored_polygon(PackedVector2Array([
+		center + Vector2(7.0, -1.0),
+		center + Vector2(11.0, 1.0),
+		center + Vector2(8.0, 2.0),
+		center + Vector2(6.0, 1.0)
+	]), SKIN.darkened(0.1))
+	draw_circle(center + Vector2(6.0, -1.5), 0.75, Color(0.025, 0.03, 0.03))
+	draw_line(center + Vector2(-5.0, -5.0), center + Vector2(-1.0, -7.0), Color(0.25, 0.25, 0.22), 1.0)
+
+func _draw_segment(start: Vector2, finish: Vector2, width: float, tint: Color) -> void:
+	draw_line(start, finish, tint, width, true)
+	draw_circle(start, width * 0.5, tint)
+	draw_circle(finish, width * 0.5, tint)
