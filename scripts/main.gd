@@ -7,6 +7,7 @@ const GATE_SCRIPT = preload("res://scripts/gate.gd")
 const ENEMY_SCRIPT = preload("res://scripts/enemy.gd")
 const EXIT_SCRIPT = preload("res://scripts/chapter_exit.gd")
 const HIDE_SPOT_SCRIPT = preload("res://scripts/hide_spot.gd")
+const CHECKPOINT_SCRIPT = preload("res://scripts/checkpoint.gd")
 const WORLD_WIDTH := 2600.0
 const FLOOR_Y := 690.0
 
@@ -18,6 +19,7 @@ func _ready() -> void:
 	_setup_input()
 	_make_world()
 	_make_puzzle()
+	_make_checkpoint()
 	_make_enemy()
 	_make_exit()
 	_make_hide_spots()
@@ -101,7 +103,7 @@ func _make_world() -> void:
 
 	var player := CharacterBody2D.new()
 	player.set_script(PLAYER_SCRIPT)
-	player.position = Vector2(120, 620)
+	player.position = GameManager.checkpoint_position
 	add_child(player)
 
 func _make_puzzle() -> void:
@@ -129,6 +131,12 @@ func _make_puzzle() -> void:
 	var ui := CanvasLayer.new()
 	add_child(ui)
 	ui.add_child(objective_label)
+
+func _make_checkpoint() -> void:
+	var checkpoint := Area2D.new()
+	checkpoint.set_script(CHECKPOINT_SCRIPT)
+	checkpoint.position = Vector2(1320, 660)
+	add_child(checkpoint)
 
 func _make_enemy() -> void:
 	var guard := CharacterBody2D.new()
