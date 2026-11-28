@@ -16,12 +16,15 @@ var caught := false
 var visual: Node2D
 var sight_line: Line2D
 var alert_label: Label
+var investigation_target := Vector2.ZERO
+var investigation_time := 0.0
 
 func _ready() -> void:
 	name = "StationGuard"
 	collision_layer = 2
 	collision_mask = 1
 	player = get_tree().get_first_node_in_group("player") as CharacterBody2D
+	GameManager.noise_emitted.connect(_on_noise_emitted)
 
 	var body_shape := CollisionShape2D.new()
 	var capsule := CapsuleShape2D.new()
@@ -108,6 +111,14 @@ func _physics_process(delta: float) -> void:
 			state = "chase"
 			alert_label.visible = true
 			sight_line.default_color = Color(0.95, 0.12, 0.08, 0.65)
+	elif state == "investigate":
+		if _can_see_player():
+			state = "chase"
+			alert_label.text = "DETECTED  /  RUN"
+			alert_label.visible = true
+			sight_line.default_color = Color(0.95, 0.12, 0.08, 0.65)
+		else:
+			_investigate(delta)
 	elif state == "chase":
 		if is_instance_valid(player) and player.is_hidden:
 			state = "patrol"
@@ -124,6 +135,33 @@ func _physics_process(delta: float) -> void:
 	if state == "chase" and is_instance_valid(player):
 		if global_position.distance_to(player.global_position) <= CATCH_DISTANCE:
 			_catch_player()
+
+func _on_noise_emitted(noise_position: Vector2, loudness: float) -> void:
+	if caught or state == "chase":
+		return
+	if is_instance_valid(player) and player.is_hidden:
+		return
+	if global_position.distance_to(noise_position) > loudness:
+		return
+
+	state = "investigate"
+	investigation_target = noise_position
+	investigation_time = 4.0
+	alert_label.text = "HEARD A SOUND"
+	alert_label.visible = true
+	sight_line.default_color = Color(0.82, 0.58, 0.20, 0.5)
+
+func _investigate(delta: float) -> void:
+	investigation_time -= delta
+	var dx := investigation_target.x - global_position.x
+	if absf(dx) <= 18.0 or investigation_time <= 0.0:
+		state = "patrol"
+		alert_label.visible = false
+		sight_line.default_color = Color(0.75, 0.18, 0.12, 0.24)
+		velocity.x = 0.0
+		return
+	facing = signf(dx)
+	velocity.x = facing * 95.0
 
 func _patrol() -> void:
 	velocity.x = facing * PATROL_SPEED
