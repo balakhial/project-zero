@@ -10,6 +10,7 @@ const HIDE_SPOT_SCRIPT = preload("res://scripts/hide_spot.gd")
 const CHECKPOINT_SCRIPT = preload("res://scripts/checkpoint.gd")
 const LEVER_SCRIPT = preload("res://scripts/lever.gd")
 const GENERATOR_PANEL_SCRIPT = preload("res://scripts/generator_panel.gd")
+const POWER_LAMP_SCRIPT = preload("res://scripts/power_lamp.gd")
 const CINEMATIC_DIRECTOR_SCRIPT = preload("res://scripts/cinematic_director.gd")
 const CINEMATIC_TRIGGER_SCRIPT = preload("res://scripts/cinematic_trigger.gd")
 
@@ -27,6 +28,7 @@ func build(definition: ChapterDefinition) -> void:
 	_make_checkpoint()
 	_make_auxiliary_lever()
 	_make_generator_panel()
+	_make_power_lighting()
 	_make_enemy()
 	_make_exit()
 	_make_hide_spots()
@@ -140,6 +142,28 @@ func _make_generator_panel() -> void:
 	panel.position = chapter_definition.generator_panel_position
 	add_child(panel)
 	panel.call("configure", get_node_or_null("Gate"))
+
+func _make_power_lighting() -> void:
+	var panel := get_node_or_null("GeneratorPanel")
+	var powered := GameManager.get_puzzle_flag("station_generator_powered", false)
+	for lamp_position in chapter_definition.power_lamp_positions:
+		var lamp := Node2D.new()
+		lamp.set_script(POWER_LAMP_SCRIPT)
+		lamp.position = lamp_position
+		add_child(lamp)
+		lamp.call("set_powered", powered)
+		if is_instance_valid(panel):
+			panel.connect("power_changed", Callable(lamp, "set_powered"))
+
+	var alarm := Node2D.new()
+	alarm.name = "PowerAlarmBeacon"
+	alarm.set_script(POWER_LAMP_SCRIPT)
+	alarm.position = chapter_definition.power_alarm_position
+	add_child(alarm)
+	alarm.call("configure", true)
+	alarm.call("set_powered", powered)
+	if is_instance_valid(panel):
+		panel.connect("power_changed", Callable(alarm, "set_powered"))
 
 func _make_enemy() -> void:
 	var guard := CharacterBody2D.new()
