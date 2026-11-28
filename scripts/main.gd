@@ -10,12 +10,12 @@ const HIDE_SPOT_SCRIPT = preload("res://scripts/hide_spot.gd")
 const CHECKPOINT_SCRIPT = preload("res://scripts/checkpoint.gd")
 const LEVER_SCRIPT = preload("res://scripts/lever.gd")
 const CINEMATIC_DIRECTOR_SCRIPT = preload("res://scripts/cinematic_director.gd")
-const WORLD_WIDTH := 2600.0
-const FLOOR_Y := 690.0
+const CHAPTER_CONFIG = preload("res://resources/chapters/chapter_01.tres")
 
 var objective_label: Label
 
 func _ready() -> void:
+	GameManager.configure_chapter(CHAPTER_CONFIG)
 	GameManager.reset_run()
 	GameManager.run_state_changed.connect(_on_run_state_changed)
 	_setup_input()
@@ -65,7 +65,7 @@ func _on_run_state_changed(state: String) -> void:
 			objective_label.add_theme_color_override("font_color", Color(0.45, 0.78, 0.62))
 
 func _make_world() -> void:
-	_rect(Vector2.ZERO, Vector2(WORLD_WIDTH, 720), Color(0.018, 0.029, 0.039))
+	_rect(Vector2.ZERO, Vector2(CHAPTER_CONFIG.world_size.x, 720), Color(0.018, 0.029, 0.039))
 	_rect(Vector2(0, 90), Vector2(WORLD_WIDTH, 510), Color(0.035, 0.052, 0.061))
 
 	for i in range(13):
@@ -101,7 +101,7 @@ func _make_world() -> void:
 	_make_sign(Vector2(250, 205), "PLATFORM 04", "SERVICE CLOSED")
 	_make_sign(Vector2(1510, 205), "NORTH EXIT", "NO SIGNAL")
 
-	_make_floor(Vector2(1300, FLOOR_Y), Vector2(WORLD_WIDTH, 60))
+	_make_floor(Vector2(1300, CHAPTER_CONFIG.floor_y), Vector2(WORLD_WIDTH, 60))
 	_make_floor(Vector2(600, 560), Vector2(190, 22))
 	_make_floor(Vector2(950, 490), Vector2(160, 22))
 
@@ -129,7 +129,7 @@ func _make_puzzle() -> void:
 	plate.configure(gate)
 
 	objective_label = Label.new()
-	objective_label.text = "OBJECTIVE  /  Open the shutter and reach the exit\nCROUCH to stay quiet  |  E at cabinets to hide"
+	objective_label.text = CHAPTER_CONFIG.objective
 	objective_label.position = Vector2(28, 88)
 	objective_label.add_theme_font_size_override("font_size", 13)
 	objective_label.add_theme_color_override("font_color", Color(0.65, 0.70, 0.67))
@@ -159,7 +159,7 @@ func _make_enemy() -> void:
 func _make_exit() -> void:
 	var exit_zone := Area2D.new()
 	exit_zone.set_script(EXIT_SCRIPT)
-	exit_zone.position = Vector2(2500, 640)
+	exit_zone.position = CHAPTER_CONFIG.exit_position
 	add_child(exit_zone)
 
 func _make_hide_spots() -> void:
