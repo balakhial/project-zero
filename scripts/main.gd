@@ -108,7 +108,7 @@ func _make_world() -> void:
 	var player := CharacterBody2D.new()
 	player.set_script(PLAYER_SCRIPT)
 	player.position = GameManager.checkpoint_position
-	player.camera_bounds = CHAPTER_CONFIG.camera_bounds
+	player.set("camera_bounds", CHAPTER_CONFIG.camera_bounds)
 	add_child(player)
 
 func _make_puzzle() -> void:
@@ -149,7 +149,7 @@ func _make_auxiliary_lever() -> void:
 	lever.set_script(LEVER_SCRIPT)
 	lever.position = Vector2(1240, 660)
 	add_child(lever)
-	lever.persistence_id = "station_gate_aux_lever"
+	lever.set("persistence_id", "station_gate_aux_lever")
 	lever.configure(get_node_or_null("Gate") as Node2D)
 
 func _make_enemy() -> void:
