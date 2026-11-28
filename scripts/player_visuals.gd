@@ -17,6 +17,7 @@ var _crouch_blend := 0.0
 var _air_blend := 0.0
 var _air_rise_blend := 0.0
 var _fall_blend := 0.0
+var _climb_blend := 0.0
 var _push_blend := 0.0
 var _push_phase := 0.0
 var _landing_timer := 0.0
@@ -24,7 +25,7 @@ var _dust_timer := 0.0
 var _dust_side := 1.0
 var _last_step_cycle := -1
 
-func update_pose(delta: float, horizontal_speed: float, vertical_speed: float, grounded: bool, crouched: bool, pushing: bool, landed: bool) -> void:
+func update_pose(delta: float, horizontal_speed: float, vertical_speed: float, grounded: bool, crouched: bool, pushing: bool, landed: bool, climbing: bool = false) -> void:
 	var moving := absf(horizontal_speed) > 8.0 and grounded and not pushing
 	if moving:
 		_walk_phase += delta * (7.2 if crouched else 10.2)
@@ -44,6 +45,7 @@ func update_pose(delta: float, horizontal_speed: float, vertical_speed: float, g
 	_air_rise_blend = move_toward(_air_rise_blend, 1.0 if not grounded and vertical_speed < -35.0 else 0.0, delta * 9.0)
 	_fall_blend = move_toward(_fall_blend, 1.0 if not grounded and vertical_speed > 45.0 else 0.0, delta * 5.0)
 	_push_blend = move_toward(_push_blend, 1.0 if pushing else 0.0, delta * 8.0)
+	_climb_blend = move_toward(_climb_blend, 1.0 if climbing else 0.0, delta * 10.0)
 	if landed:
 		_landing_timer = 0.18
 	else:
@@ -62,8 +64,8 @@ func _draw() -> void:
 	var push_lean := _push_blend * 5.0
 	var brace := sin(_push_phase) * 0.7 * _push_blend
 	var hip := Vector2(-1.0 - push_lean * 0.25, -24.0 + drop * 0.65 + idle_bob + walk_bob)
-	var shoulder := Vector2(push_lean + sin(_walk_phase) * 0.7 * _move_blend, -40.0 + drop + idle_bob + walk_bob + _push_blend * 2.5 + brace)
-	var head_center := Vector2(2.5 + push_lean, -51.0 + drop + idle_bob + walk_bob - air * 1.5 + brace * 0.35)
+	var shoulder := Vector2(push_lean + sin(_walk_phase) * 0.7 * _move_blend, -40.0 + drop + idle_bob + walk_bob + _push_blend * 2.5 - _climb_blend * 2.0 + brace)
+	var head_center := Vector2(2.5 + push_lean, -51.0 + drop + idle_bob + walk_bob - air * 1.5 - _climb_blend * 1.5 + brace * 0.35)
 
 	_draw_shadow()
 	_draw_step_dust()
@@ -119,16 +121,16 @@ func _draw_boot(anchor: Vector2, back: bool) -> void:
 	draw_line(anchor + Vector2(-4, 1), anchor + Vector2(7, 1), Color(0.25, 0.27, 0.25), 1.0)
 
 func _draw_back_arm(shoulder: Vector2, stride: float, crouch: float, air: float) -> void:
-	var elbow := shoulder + Vector2(-7.0 - stride * 0.25 + _push_blend * 2.0, 10.0 + crouch * 2.0 - _push_blend * 1.0)
-	var hand := elbow + Vector2(-1.0 + stride * 0.2 + _push_blend * 8.0 - _air_rise_blend * 2.0, 9.0 - air * 2.0 - _push_blend * 3.0 - _air_rise_blend * 10.0 + _fall_blend * 1.5)
+	var elbow := shoulder + Vector2(-7.0 - stride * 0.25 + _push_blend * 2.0 - _climb_blend * 2.0, 10.0 + crouch * 2.0 - _push_blend * 1.0 - _climb_blend * 8.0)
+	var hand := elbow + Vector2(-1.0 + stride * 0.2 + _push_blend * 8.0 - _air_rise_blend * 2.0 - _climb_blend * 3.0, 9.0 - air * 2.0 - _push_blend * 3.0 - _air_rise_blend * 10.0 - _climb_blend * 13.0 + _fall_blend * 1.5)
 	_draw_segment(shoulder + Vector2(-2, 1), elbow, 6.0, COAT_DARK)
 	_draw_segment(elbow, hand, 4.5, COAT_DARK)
 	draw_circle(hand, 2.4, SKIN.darkened(0.12))
 
 func _draw_front_arm(shoulder: Vector2, stride: float, crouch: float, air: float) -> void:
 	var brace := sin(_push_phase) * 0.7 * _push_blend
-	var elbow := shoulder + Vector2(7.0 + stride * 0.28 + _push_blend * 5.0 + _air_rise_blend * 2.0, 9.0 + crouch * 2.0 - air * 2.0 - _push_blend * 1.0 - _air_rise_blend * 7.0 + _fall_blend * 2.0)
-	var hand := elbow + Vector2(1.5 - stride * 0.2 + _push_blend * 10.0 + _air_rise_blend * 3.0, 9.0 + air * 1.0 - _push_blend * 6.0 + brace * 0.3 - _air_rise_blend * 9.0 + _fall_blend * 3.0)
+	var elbow := shoulder + Vector2(7.0 + stride * 0.28 + _push_blend * 5.0 + _air_rise_blend * 2.0 + _climb_blend * 2.0, 9.0 + crouch * 2.0 - air * 2.0 - _push_blend * 1.0 - _air_rise_blend * 7.0 - _climb_blend * 8.0 + _fall_blend * 2.0)
+	var hand := elbow + Vector2(1.5 - stride * 0.2 + _push_blend * 10.0 + _air_rise_blend * 3.0 + _climb_blend * 3.0, 9.0 + air * 1.0 - _push_blend * 6.0 + brace * 0.3 - _air_rise_blend * 9.0 - _climb_blend * 13.0 + _fall_blend * 3.0)
 	_draw_segment(shoulder + Vector2(2, 1), elbow, 6.4, COAT)
 	_draw_segment(elbow, hand, 4.7, COAT_LIGHT.darkened(0.1))
 	draw_circle(hand, 2.5, SKIN) 
