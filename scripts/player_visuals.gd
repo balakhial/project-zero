@@ -15,15 +15,22 @@ var _idle_phase := 0.0
 var _move_blend := 0.0
 var _crouch_blend := 0.0
 var _air_blend := 0.0
+var _push_blend := 0.0
+var _landing_timer := 0.0
 
-func update_pose(delta: float, horizontal_speed: float, grounded: bool, crouched: bool) -> void:
-	var moving := absf(horizontal_speed) > 8.0 and grounded
+func update_pose(delta: float, horizontal_speed: float, grounded: bool, crouched: bool, pushing: bool, landed: bool) -> void:
+	var moving := absf(horizontal_speed) > 8.0 and grounded and not pushing
 	if moving:
 		_walk_phase += delta * (7.2 if crouched else 10.2)
 	_idle_phase += delta
 	_move_blend = move_toward(_move_blend, 1.0 if moving else 0.0, delta * 7.0)
 	_crouch_blend = move_toward(_crouch_blend, 1.0 if crouched else 0.0, delta * 9.0)
 	_air_blend = move_toward(_air_blend, 0.0 if grounded else 1.0, delta * 8.0)
+	_push_blend = move_toward(_push_blend, 1.0 if pushing else 0.0, delta * 8.0)
+	if landed:
+		_landing_timer = 0.18
+	else:
+		_landing_timer = maxf(_landing_timer - delta, 0.0)
 	queue_redraw()
 
 func _draw() -> void:
@@ -32,17 +39,19 @@ func _draw() -> void:
 	var stride_length := lerpf(7.0, 3.8, crouch)
 	var stride := sin(_walk_phase) * stride_length * _move_blend
 	var idle_bob := sin(_idle_phase * 2.0) * 0.45 * (1.0 - _move_blend) * (1.0 - crouch)
-	var drop := crouch * 10.0
+	var landing_compression := sin((_landing_timer / 0.18) * PI) * 2.2
+	var drop := crouch * 10.0 + landing_compression
+	var push_lean := _push_blend * 3.5
 	var hip := Vector2(-1.0, -24.0 + drop * 0.65 + idle_bob)
-	var shoulder := Vector2(0.0, -40.0 + drop + idle_bob)
-	var head_center := Vector2(2.5, -51.0 + drop + idle_bob - air * 1.5)
+	var shoulder := Vector2(push_lean, -40.0 + drop + idle_bob + _push_blend * 1.5)
+	var head_center := Vector2(2.5 + push_lean, -51.0 + drop + idle_bob - air * 1.5)
 
 	_draw_shadow()
 	_draw_back_leg(hip, stride, crouch, air)
 	_draw_back_arm(shoulder, stride, crouch, air)
 	_draw_coat(shoulder, hip, crouch, air)
 	_draw_front_leg(hip, stride, crouch, air)
-	_draw_front_arm(shoulder, stride, crouch, air)
+	_draw_front_arm(shoulder, stride, crouch, air) 
 	_draw_head(head_center, crouch, air)
 
 func _draw_shadow() -> void:
@@ -81,18 +90,18 @@ func _draw_boot(anchor: Vector2, back: bool) -> void:
 	draw_line(anchor + Vector2(-4, 1), anchor + Vector2(7, 1), Color(0.25, 0.27, 0.25), 1.0)
 
 func _draw_back_arm(shoulder: Vector2, stride: float, crouch: float, air: float) -> void:
-	var elbow := shoulder + Vector2(-7.0 - stride * 0.25, 10.0 + crouch * 2.0)
-	var hand := elbow + Vector2(-1.0 + stride * 0.2, 9.0 - air * 2.0)
+	var elbow := shoulder + Vector2(-7.0 - stride * 0.25 + _push_blend * 2.0, 10.0 + crouch * 2.0 - _push_blend * 1.0)
+	var hand := elbow + Vector2(-1.0 + stride * 0.2 + _push_blend * 5.0, 9.0 - air * 2.0 - _push_blend * 4.0)
 	_draw_segment(shoulder + Vector2(-2, 1), elbow, 6.0, COAT_DARK)
 	_draw_segment(elbow, hand, 4.5, COAT_DARK)
 	draw_circle(hand, 2.4, SKIN.darkened(0.12))
 
 func _draw_front_arm(shoulder: Vector2, stride: float, crouch: float, air: float) -> void:
-	var elbow := shoulder + Vector2(7.0 + stride * 0.28, 9.0 + crouch * 2.0 - air * 2.0)
-	var hand := elbow + Vector2(1.5 - stride * 0.2, 9.0 + air * 1.0)
+	var elbow := shoulder + Vector2(7.0 + stride * 0.28 + _push_blend * 3.0, 9.0 + crouch * 2.0 - air * 2.0 - _push_blend * 2.0)
+	var hand := elbow + Vector2(1.5 - stride * 0.2 + _push_blend * 8.0, 9.0 + air * 1.0 - _push_blend * 7.0)
 	_draw_segment(shoulder + Vector2(2, 1), elbow, 6.4, COAT)
 	_draw_segment(elbow, hand, 4.7, COAT_LIGHT.darkened(0.1))
-	draw_circle(hand, 2.5, SKIN)
+	draw_circle(hand, 2.5, SKIN) 
 
 func _draw_coat(shoulder: Vector2, hip: Vector2, crouch: float, air: float) -> void:
 	var lean := crouch * 3.0 - air * 1.5
