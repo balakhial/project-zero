@@ -7,6 +7,7 @@ script = ExtResource("1")
 chapter_id = "chapter_01"
 chapter_title = "CHAPTER 01"
 chapter_subtitle = "THE SILENT STATION"
+next_chapter_id = ""
 objective = "OBJECTIVE  /  Open the shutter and reach the exit\nCROUCH to stay quiet  |  E at cabinets to hide"
 world_size = Vector2(2600, 720)
 floor_y = 690.0
