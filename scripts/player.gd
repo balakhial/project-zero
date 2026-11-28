@@ -2,6 +2,7 @@ extends CharacterBody2D
 
 const SPEED := 245.0
 const JUMP_VELOCITY := -410.0
+const PUSH_FORCE := 900.0
 
 var visuals: Node2D
 var torso: Polygon2D
@@ -91,6 +92,19 @@ func _physics_process(delta: float) -> void:
         velocity.y = JUMP_VELOCITY
 
     move_and_slide()
+    _push_rigid_bodies(direction)
+
+func _push_rigid_bodies(direction: float) -> void:
+    if is_zero_approx(direction):
+        return
+
+    for index in get_slide_collision_count():
+        var collision := get_slide_collision(index)
+        var body := collision.get_collider()
+        if body is RigidBody2D and body.is_in_group("pushable"):
+            var normal := collision.get_normal()
+            if absf(normal.x) > 0.5 and normal.x * direction < 0.0:
+                body.apply_central_force(Vector2(direction * PUSH_FORCE, 0.0))
 
 func _process(delta: float) -> void:
     _clock += delta
@@ -101,7 +115,6 @@ func _process(delta: float) -> void:
         visuals.scale.x = signf(velocity.x)
 
     if not is_on_floor():
-        # A compact, tucked pose while airborne.
         left_leg.rotation = lerpf(left_leg.rotation, -0.55, delta * 9.0)
         right_leg.rotation = lerpf(right_leg.rotation, 0.55, delta * 9.0)
         left_arm.rotation = lerpf(left_arm.rotation, -0.75, delta * 9.0)
