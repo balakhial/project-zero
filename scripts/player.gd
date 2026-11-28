@@ -15,6 +15,8 @@ var right_leg: Polygon2D
 var body_collision: CollisionShape2D
 var body_capsule: CapsuleShape2D
 var is_crouching := false
+var is_hidden := false
+var active_hide_spot: Node2D
 var _clock := 0.0
 var _walk_clock := 0.0
 
@@ -93,6 +95,15 @@ func _physics_process(delta: float) -> void:
 		move_and_slide()
 		return
 
+	if is_hidden:
+		velocity = Vector2.ZERO
+		if Input.is_action_just_pressed("interact"):
+			_leave_hide_spot()
+		return
+
+	if Input.is_action_just_pressed("interact") and _try_enter_hide_spot():
+		return
+
 	var direction := Input.get_axis("move_left", "move_right")
 	_update_crouch()
 
@@ -106,6 +117,26 @@ func _physics_process(delta: float) -> void:
 
 	move_and_slide()
 	_push_rigid_bodies(direction)
+
+func _try_enter_hide_spot() -> bool:
+	for node in get_tree().get_nodes_in_group("hide_spot"):
+		if bool(node.call("try_hide", self)):
+			return true
+	return false
+
+func _leave_hide_spot() -> void:
+	if is_instance_valid(active_hide_spot):
+		active_hide_spot.call("release_player", self)
+	else:
+		set_hidden_state(false, null)
+
+func set_hidden_state(hidden: bool, spot: Node2D = null) -> void:
+	is_hidden = hidden
+	active_hide_spot = spot
+	visuals.visible = not hidden
+	if hidden:
+		is_crouching = false
+		velocity = Vector2.ZERO
 
 func _apply_gravity(delta: float) -> void:
 	if not is_on_floor():
