@@ -7,6 +7,7 @@ var camera_zoom := Vector2(1.12, 1.12)
 var pan_duration := 0.8
 var hold_duration := 1.2
 var trigger_radius := 76.0
+var reveal_noise_loudness := 520.0
 var one_shot := true
 var one_shot_flag_id := ""
 var _triggered := false
@@ -19,7 +20,8 @@ func configure(
 	pan_time: float = 0.8,
 	hold_time: float = 1.2,
 	radius: float = 76.0,
-	persistence_flag: String = ""
+	persistence_flag: String = "",
+	noise_loudness: float = 520.0
 ) -> void:
 	cinematic_director = director
 	focus_position = focus
@@ -29,6 +31,7 @@ func configure(
 	hold_duration = maxf(hold_time, 0.0)
 	trigger_radius = maxf(radius, 8.0)
 	one_shot_flag_id = persistence_flag
+	reveal_noise_loudness = maxf(noise_loudness, 0.0)
 	_triggered = one_shot and not one_shot_flag_id.is_empty() and GameManager.get_puzzle_flag(one_shot_flag_id, false)
 
 	var shape_node := get_node_or_null("CollisionShape2D") as CollisionShape2D
@@ -63,7 +66,7 @@ func _on_body_entered(body: Node2D) -> void:
 			GameManager.set_puzzle_flag(one_shot_flag_id, true)
 		set_deferred("monitoring", false)
 
-	cinematic_director.call(
+	await cinematic_director.call(
 		"play_environment_beat",
 		body,
 		focus_position,
@@ -72,3 +75,5 @@ func _on_body_entered(body: Node2D) -> void:
 		pan_duration,
 		hold_duration
 	)
+	if reveal_noise_loudness > 0.0 and GameManager.is_run_active():
+		GameManager.report_noise(focus_position, reveal_noise_loudness)
