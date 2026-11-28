@@ -11,10 +11,10 @@ const CHECKPOINT_SCRIPT = preload("res://scripts/checkpoint.gd")
 const LEVER_SCRIPT = preload("res://scripts/lever.gd")
 const CINEMATIC_DIRECTOR_SCRIPT = preload("res://scripts/cinematic_director.gd")
 
-var chapter_definition: Resource
+var chapter_definition: ChapterDefinition
 var objective_label: Label
 
-func build(definition: Resource) -> void:
+func build(definition: ChapterDefinition) -> void:
 	if definition == null:
 		push_error("LevelBuilder cannot build a chapter without a definition.")
 		return
