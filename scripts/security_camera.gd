@@ -54,7 +54,6 @@ func _scan_for_player() -> void:
 
 	var query := PhysicsRayQueryParameters2D.create(origin, target)
 	query.collision_mask = 1
-	query.exclude = [get_rid()]
 	var hit := get_world_2d().direct_space_state.intersect_ray(query)
 	if hit.is_empty() or hit.get("collider") != player:
 		return
