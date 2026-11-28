@@ -1,5 +1,21 @@
 extends RigidBody2D
 
+const NOISE_INTERVAL := 0.8
+const NOISE_SPEED_THRESHOLD := 75.0
+
+var _noise_timer := 0.0
+
+func _physics_process(delta: float) -> void:
+	_noise_timer = maxf(_noise_timer - delta, 0.0)
+	if _noise_timer > 0.0:
+		return
+	var speed := linear_velocity.length()
+	if speed < NOISE_SPEED_THRESHOLD:
+		return
+
+	_noise_timer = NOISE_INTERVAL
+	GameManager.report_noise(global_position, clampf(speed * 1.8, 180.0, 420.0))
+
 func _ready() -> void:
     name = "PushableCrate"
     add_to_group("pushable")
