@@ -30,7 +30,7 @@ func _on_body_entered(body: Node2D) -> void:
 		return
 	if not is_instance_valid(cinematic_director) or not cinematic_director.has_method("play_environment_beat"):
 		return
-	_triggered = true
 	if one_shot:
+		_triggered = true
 		set_deferred("monitoring", false)
 	cinematic_director.call("play_environment_beat", body, focus_position, message, camera_zoom, pan_duration, hold_duration)
