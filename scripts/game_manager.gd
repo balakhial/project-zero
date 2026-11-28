@@ -1,6 +1,7 @@
 extends Node
 
 signal run_state_changed(state: String)
+signal noise_emitted(position: Vector2, loudness: float)
 
 const STATE_PLAYING := "playing"
 const STATE_CAUGHT := "caught"
@@ -11,6 +12,9 @@ var state := STATE_PLAYING
 func reset_run() -> void:
 	state = STATE_PLAYING
 	run_state_changed.emit(state)
+
+func report_noise(world_position: Vector2, loudness: float) -> void:
+	noise_emitted.emit(world_position, loudness)
 
 func is_run_active() -> bool:
 	return state == STATE_PLAYING
