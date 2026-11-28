@@ -4,6 +4,7 @@ const PLAYER_SCRIPT = preload("res://scripts/player.gd")
 const CRATE_SCRIPT = preload("res://scripts/crate.gd")
 const PLATE_SCRIPT = preload("res://scripts/pressure_plate.gd")
 const GATE_SCRIPT = preload("res://scripts/gate.gd")
+const ENEMY_SCRIPT = preload("res://scripts/enemy.gd")
 const WORLD_WIDTH := 2600.0
 const FLOOR_Y := 690.0
 
@@ -11,6 +12,7 @@ func _ready() -> void:
     _setup_input()
     _make_world()
     _make_puzzle()
+    _make_enemy()
     _make_atmosphere()
 
 func _setup_input() -> void:
@@ -110,6 +112,13 @@ func _make_puzzle() -> void:
     var ui := CanvasLayer.new()
     add_child(ui)
     ui.add_child(objective)
+
+func _make_enemy() -> void:
+    # A patrol guard watches the corridor beyond the security shutter.
+    var guard := CharacterBody2D.new()
+    guard.set_script(ENEMY_SCRIPT)
+    guard.position = Vector2(1710, 620)
+    add_child(guard)
 
 func _make_atmosphere() -> void:
     # Slow, subtle dust motes drifting through the station air.
