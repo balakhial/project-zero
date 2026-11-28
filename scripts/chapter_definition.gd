@@ -19,6 +19,7 @@ class_name ChapterDefinition
 @export var checkpoint_position: Vector2 = Vector2(1320.0, 660.0)
 @export var lever_position: Vector2 = Vector2(1240.0, 660.0)
 @export var generator_panel_position: Vector2 = Vector2(1030.0, 660.0)
+@export var circuit_breaker_position: Vector2 = Vector2(870.0, 660.0)
 @export var power_lamp_positions: Array[Vector2] = [Vector2(380.0, 145.0), Vector2(900.0, 145.0), Vector2(1450.0, 145.0), Vector2(2030.0, 145.0)]
 @export var power_alarm_position: Vector2 = Vector2(1150.0, 610.0)
 @export var enemy_position: Vector2 = Vector2(1710.0, 620.0)
