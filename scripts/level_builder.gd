@@ -208,7 +208,17 @@ func _make_cinematic_trigger() -> void:
 	trigger.set_script(CINEMATIC_TRIGGER_SCRIPT)
 	trigger.position = chapter_definition.cinematic_trigger_position
 	add_child(trigger)
-	trigger.call(\n\t\t"configure",\n\t\tcinematic_director,\n\t\tchapter_definition.cinematic_focus_position,\n\t\tchapter_definition.cinematic_caption,\n\t\tchapter_definition.cinematic_camera_zoom,\n\t\tchapter_definition.cinematic_pan_duration,\n\t\tchapter_definition.cinematic_hold_duration,\n\t\tchapter_definition.cinematic_trigger_radius,\n\t\tchapter_definition.cinematic_once_flag\n\t)
+	trigger.call(
+		"configure",
+		cinematic_director,
+		chapter_definition.cinematic_focus_position,
+		chapter_definition.cinematic_caption,
+		chapter_definition.cinematic_camera_zoom,
+		chapter_definition.cinematic_pan_duration,
+		chapter_definition.cinematic_hold_duration,
+		chapter_definition.cinematic_trigger_radius,
+		chapter_definition.cinematic_once_flag
+	)
 
 func _make_sign(pos: Vector2, heading: String, subheading: String) -> void:
 	_rect(pos, Vector2(190, 66), Color(0.025, 0.037, 0.042))
