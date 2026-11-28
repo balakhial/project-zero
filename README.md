@@ -7,6 +7,7 @@ An original 2D cinematic puzzle-platformer prototype built with Godot 4.
 - Player movement, jump, idle breathing, and procedural walk/jump poses
 - Pushable physics crate
 - Pressure plate that opens an animated security shutter
+- Patrol guard with directional vision, line-of-sight checks, chase behavior, and caught/retry loop
 - Subtle ambient dust particles
 - Restart key for quick puzzle retries
 
@@ -24,7 +25,7 @@ An original 2D cinematic puzzle-platformer prototype built with Godot 4.
 - **R**: Restart the chapter
 
 ## First puzzle
-Push the metal crate onto the floor pressure plate. The plate opens the security shutter while the crate remains on it. Walk through the opening to continue exploring the station.
+Push the metal crate onto the floor pressure plate. The plate opens the security shutter while the crate remains on it. Walk through the opening. A security guard patrols the corridor beyond it: stay out of the guard's line of sight and escape if spotted. Being caught restarts the chapter.
 
 ## Project structure
 - `scenes/` — Godot scenes
