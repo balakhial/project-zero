@@ -148,6 +148,7 @@ func _make_auxiliary_lever() -> void:
 	lever.set_script(LEVER_SCRIPT)
 	lever.position = Vector2(1240, 660)
 	add_child(lever)
+	lever.persistence_id = "station_gate_aux_lever"
 	lever.configure(get_node_or_null("Gate") as Node2D)
 
 func _make_enemy() -> void:
