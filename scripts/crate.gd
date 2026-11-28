@@ -6,7 +6,7 @@ func _ready() -> void:
     mass = 2.0
     gravity_scale = 1.0
     lock_rotation = true
-    continuous_cd = true
+    continuous_cd = RigidBody2D.CCD_MODE_CAST_RAY
     var physics := PhysicsMaterial.new()
     physics.friction = 1.0
     physics.bounce = 0.0
