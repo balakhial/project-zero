@@ -109,7 +109,13 @@ func _physics_process(delta: float) -> void:
 			alert_label.visible = true
 			sight_line.default_color = Color(0.95, 0.12, 0.08, 0.65)
 	elif state == "chase":
-		_chase_player()
+		if is_instance_valid(player) and player.is_hidden:
+			state = "patrol"
+			alert_label.visible = false
+			sight_line.default_color = Color(0.75, 0.18, 0.12, 0.24)
+			velocity.x = 0.0
+		else:
+			_chase_player()
 
 	_apply_gravity(delta)
 	move_and_slide()
@@ -136,7 +142,7 @@ func _chase_player() -> void:
 	velocity.x = facing * CHASE_SPEED
 
 func _can_see_player() -> bool:
-	if not is_instance_valid(player):
+	if not is_instance_valid(player) or player.is_hidden:
 		return false
 	var to_player := player.global_position - global_position
 	var effective_range := CROUCH_DETECTION_RANGE if player.is_crouching else DETECTION_RANGE
