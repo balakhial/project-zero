@@ -3,7 +3,7 @@
 An original 2D cinematic puzzle-platformer prototype built with Godot 4.
 
 ## Current milestone — Chapter 01: The Silent Station
-- Data-driven chapter definition resource for chapter identity, world dimensions, spawn/exit points, save bounds, and objective text\n- Cinematic station blockout with distant tunnel and signage
+- Data-driven chapter definition resource for chapter identity, world dimensions, spawn/exit points, camera/save bounds, and objective text\n- Cinematic station blockout with distant tunnel and signage
 - Player movement, jump, crouch, and procedural movement poses
 - Pushable physics crate
 - Pressure plate that opens an animated security shutter
