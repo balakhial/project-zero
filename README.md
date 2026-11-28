@@ -19,6 +19,8 @@ An original 2D cinematic puzzle-platformer prototype built with Godot 4.
 - Reusable lever interaction with independent gate-control requests, allowing multiple puzzle devices to control one gate without overwriting each other
 - Chapter exit trigger and completion state
 - Central GameManager autoload for run state, failure, completion, restart, and progress persistence
+- Reusable cinematic director with chapter title cards, animated letterbox bars, and centralized failure/completion overlays
+- Chapter presentation is isolated from world assembly so future chapters can reuse the same cinematic layer
 - Subtle ambient dust particles
 
 ## Requirements
