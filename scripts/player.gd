@@ -15,6 +15,8 @@ var is_hidden := false
 var cinematic_lock := false
 var active_hide_spot: Node2D
 var _footstep_timer := 0.0
+var _is_pushing := false
+var _just_landed := false
 var interaction_prompt: Label
 var _current_interactable: Node
 var camera_bounds := Rect2(0.0, 0.0, 2600.0, 720.0)
@@ -93,8 +95,10 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("jump") and is_on_floor() and not is_crouching:
 		velocity.y = JUMP_VELOCITY
 
+	var was_on_floor := is_on_floor()
 	move_and_slide()
-	_push_rigid_bodies(direction)
+	_is_pushing = _push_rigid_bodies(direction)
+	_just_landed = not was_on_floor and is_on_floor()
 	_emit_footstep_noise(delta)
 
 func _emit_footstep_noise(delta: float) -> void:
@@ -172,10 +176,11 @@ func _update_crouch() -> void:
 	body_capsule.height = 32.0 if is_crouching else 48.0
 	body_collision.position.y = -16.0 if is_crouching else -24.0
 
-func _push_rigid_bodies(direction: float) -> void:
+func _push_rigid_bodies(direction: float) -> bool:
 	if is_zero_approx(direction):
-		return
+		return false
 
+	var pushed := false
 	for index in get_slide_collision_count():
 		var collision := get_slide_collision(index)
 		var body := collision.get_collider()
@@ -184,8 +189,11 @@ func _push_rigid_bodies(direction: float) -> void:
 			if absf(normal.x) > 0.5 and normal.x * direction < 0.0:
 				body.sleeping = false
 				body.apply_central_impulse(Vector2(direction * PUSH_IMPULSE, -1.5))
+				pushed = true
+	return pushed
 
 func _process(delta: float) -> void:
 	if absf(velocity.x) > 1.0:
 		visuals.scale.x = signf(velocity.x)
-	visuals.call("update_pose", delta, velocity.x, is_on_floor(), is_crouching)
+	visuals.call("update_pose", delta, velocity.x, is_on_floor(), is_crouching, _is_pushing, _just_landed)
+	_just_landed = false
