@@ -2,7 +2,7 @@ extends CharacterBody2D
 
 const SPEED := 245.0
 const JUMP_VELOCITY := -410.0
-const PUSH_FORCE := 900.0
+const PUSH_IMPULSE := 24.0
 
 var visuals: Node2D
 var torso: Polygon2D
@@ -35,7 +35,6 @@ func _ready() -> void:
         PackedVector2Array([Vector2(-3, -1), Vector2(3, -1), Vector2(5, 17), Vector2(-2, 17)]),
         Color(0.09, 0.11, 0.12), Vector2(5, -13)
     )
-
     left_arm = _make_limb(
         PackedVector2Array([Vector2(-3, -2), Vector2(3, -1), Vector2(5, 16), Vector2(0, 18)]),
         Color(0.65, 0.13, 0.11), Vector2(-10, -37)
@@ -104,7 +103,8 @@ func _push_rigid_bodies(direction: float) -> void:
         if body is RigidBody2D and body.is_in_group("pushable"):
             var normal := collision.get_normal()
             if absf(normal.x) > 0.5 and normal.x * direction < 0.0:
-                body.apply_central_force(Vector2(direction * PUSH_FORCE, 0.0))
+                body.sleeping = false
+                body.apply_central_impulse(Vector2(direction * PUSH_IMPULSE, -1.5))
 
 func _process(delta: float) -> void:
     _clock += delta
