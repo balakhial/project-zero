@@ -66,6 +66,10 @@ func _ready() -> void:
 	ui_layer.add_child(interaction_prompt)
 
 func _physics_process(delta: float) -> void:
+	if _is_mantling:
+		_process_mantle(delta)
+		return
+
 	if not GameManager.is_run_active():
 		velocity.x = 0.0
 		_apply_gravity(delta)
@@ -75,10 +79,6 @@ func _physics_process(delta: float) -> void:
 	if cinematic_lock:
 		velocity = Vector2.ZERO
 		move_and_slide()
-		return
-
-	if _is_mantling:
-		_process_mantle(delta)
 		return
 
 	if is_hidden:
@@ -120,7 +120,7 @@ func _try_start_mantle(direction: float) -> bool:
 	if is_zero_approx(facing):
 		facing = 1.0
 
-	var ray_origin := global_position + Vector2(facing * 27.0, -104.0)
+	var ray_origin := global_position + Vector2(facing * 27.0, -145.0)
 	var ray_end := global_position + Vector2(facing * 27.0, 5.0)
 	var ray_query := PhysicsRayQueryParameters2D.create(ray_origin, ray_end, collision_mask, [get_rid()])
 	var hit := get_world_2d().direct_space_state.intersect_ray(ray_query)
