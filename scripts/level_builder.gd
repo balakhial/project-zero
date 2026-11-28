@@ -217,7 +217,8 @@ func _make_cinematic_trigger() -> void:
 		chapter_definition.cinematic_pan_duration,
 		chapter_definition.cinematic_hold_duration,
 		chapter_definition.cinematic_trigger_radius,
-		chapter_definition.cinematic_once_flag
+		chapter_definition.cinematic_once_flag,
+		chapter_definition.cinematic_reveal_noise
 	)
 
 func _make_sign(pos: Vector2, heading: String, subheading: String) -> void:
