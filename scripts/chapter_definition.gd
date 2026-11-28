@@ -23,3 +23,9 @@ class_name ChapterDefinition
 @export var hide_spot_positions: Array[Vector2] = [Vector2(1410.0, 660.0), Vector2(1990.0, 660.0)]
 @export var cinematic_trigger_position: Vector2 = Vector2(1530.0, 640.0)
 @export var cinematic_focus_position: Vector2 = Vector2(1740.0, 555.0)
+@export var cinematic_caption: String = "A SHADOW MOVES BEYOND THE LIGHT"
+@export var cinematic_camera_zoom: Vector2 = Vector2(1.12, 1.12)
+@export var cinematic_pan_duration: float = 0.8
+@export var cinematic_hold_duration: float = 1.2
+@export var cinematic_trigger_radius: float = 76.0
+@export var cinematic_once_flag: String = "chapter_01_first_reveal_seen"
