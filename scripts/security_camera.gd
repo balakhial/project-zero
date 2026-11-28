@@ -28,6 +28,8 @@ func _process(delta: float) -> void:
 	_clock += delta
 	_alert_cooldown = maxf(_alert_cooldown - delta, 0.0)
 	rotation = _base_angle + sin(_clock * sweep_speed) * sweep_angle
+	if not is_instance_valid(guard):
+		guard = get_tree().get_first_node_in_group("security_guard")
 	if powered and _alert_cooldown <= 0.0:
 		_scan_for_player()
 	queue_redraw()
@@ -69,8 +71,8 @@ func _draw() -> void:
 	if not powered:
 		return
 
-	var direction := Vector2.RIGHT.rotated(rotation)
-	var side := direction.rotated(PI * 0.5)
+	var direction := Vector2.RIGHT
+	var side := Vector2.UP
 	var beam := PackedVector2Array([
 		Vector2.ZERO,
 		direction * detection_range + side * 115.0,
