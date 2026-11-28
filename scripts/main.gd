@@ -9,6 +9,7 @@ const EXIT_SCRIPT = preload("res://scripts/chapter_exit.gd")
 const HIDE_SPOT_SCRIPT = preload("res://scripts/hide_spot.gd")
 const CHECKPOINT_SCRIPT = preload("res://scripts/checkpoint.gd")
 const LEVER_SCRIPT = preload("res://scripts/lever.gd")
+const CINEMATIC_DIRECTOR_SCRIPT = preload("res://scripts/cinematic_director.gd")
 const WORLD_WIDTH := 2600.0
 const FLOOR_Y := 690.0
 
@@ -26,6 +27,7 @@ func _ready() -> void:
 	_make_exit()
 	_make_hide_spots()
 	_make_atmosphere()
+	_make_cinematic_director()
 
 func _setup_input() -> void:
 	_bind_key("move_left", KEY_A)
@@ -202,6 +204,12 @@ func _make_atmosphere() -> void:
 	var grade := CanvasModulate.new()
 	grade.color = Color(0.82, 0.88, 0.90)
 	add_child(grade)
+
+func _make_cinematic_director() -> void:
+	var director := Node.new()
+	director.name = "CinematicDirector"
+	director.set_script(CINEMATIC_DIRECTOR_SCRIPT)
+	add_child(director)
 
 func _make_sign(pos: Vector2, heading: String, subheading: String) -> void:
 	_rect(pos, Vector2(190, 66), Color(0.025, 0.037, 0.042))
