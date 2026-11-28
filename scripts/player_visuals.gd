@@ -17,9 +17,9 @@ var _crouch_blend := 0.0
 var _air_blend := 0.0
 
 func update_pose(delta: float, horizontal_speed: float, grounded: bool, crouched: bool) -> void:
-	var moving := absf(horizontal_speed) > 8.0 and grounded and not crouched
+	var moving := absf(horizontal_speed) > 8.0 and grounded
 	if moving:
-		_walk_phase += delta * 10.2
+		_walk_phase += delta * (7.2 if crouched else 10.2)
 	_idle_phase += delta
 	_move_blend = move_toward(_move_blend, 1.0 if moving else 0.0, delta * 7.0)
 	_crouch_blend = move_toward(_crouch_blend, 1.0 if crouched else 0.0, delta * 9.0)
@@ -29,7 +29,8 @@ func update_pose(delta: float, horizontal_speed: float, grounded: bool, crouched
 func _draw() -> void:
 	var crouch := _crouch_blend
 	var air := _air_blend
-	var stride := sin(_walk_phase) * 7.0 * _move_blend
+	var stride_length := lerpf(7.0, 3.8, crouch)
+	var stride := sin(_walk_phase) * stride_length * _move_blend
 	var idle_bob := sin(_idle_phase * 2.0) * 0.45 * (1.0 - _move_blend) * (1.0 - crouch)
 	var drop := crouch * 10.0
 	var hip := Vector2(-1.0, -24.0 + drop * 0.65 + idle_bob)
