@@ -195,5 +195,5 @@ func _push_rigid_bodies(direction: float) -> bool:
 func _process(delta: float) -> void:
 	if absf(velocity.x) > 1.0:
 		visuals.scale.x = signf(velocity.x)
-	visuals.call("update_pose", delta, velocity.x, is_on_floor(), is_crouching, _is_pushing, _just_landed)
+	visuals.call("update_pose", delta, velocity.x, velocity.y, is_on_floor(), is_crouching, _is_pushing, _just_landed)
 	_just_landed = false
