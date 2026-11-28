@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ChapterDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/chapter_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+chapter_id = "chapter_01"
+chapter_title = "CHAPTER 01"
+chapter_subtitle = "THE SILENT STATION"
+objective = "OBJECTIVE  /  Open the shutter and reach the exit\nCROUCH to stay quiet  |  E at cabinets to hide"
+world_size = Vector2(2600, 720)
+floor_y = 690.0
+spawn_position = Vector2(120, 620)
+exit_position = Vector2(2500, 640)
+save_bounds = Rect2(0, 0, 2600, 720)
