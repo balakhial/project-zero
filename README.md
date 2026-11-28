@@ -4,12 +4,14 @@ An original 2D cinematic puzzle-platformer prototype built with Godot 4.
 
 ## Current milestone — Chapter 01: The Silent Station
 - Cinematic station blockout with distant tunnel and signage
-- Player movement, jump, idle breathing, and procedural walk/jump poses
+- Player movement, jump, crouch, and procedural movement poses
 - Pushable physics crate
 - Pressure plate that opens an animated security shutter
 - Patrol guard with directional vision, line-of-sight checks, chase behavior, and caught/retry loop
+- Crouching reduces the guard's detection range
+- Chapter exit trigger and completion state
+- Central GameManager autoload for run state, failure, completion, and restart
 - Subtle ambient dust particles
-- Restart key for quick puzzle retries
 
 ## Requirements
 - Godot 4.3 or newer (standard build, no .NET required)
@@ -22,15 +24,19 @@ An original 2D cinematic puzzle-platformer prototype built with Godot 4.
 ## Controls
 - **A / D** or **Left / Right**: Move
 - **Space** or **W**: Jump
+- **Ctrl**, **S**, or **Down**: Crouch / move quietly
 - **R**: Restart the chapter
 
-## First puzzle
-Push the metal crate onto the floor pressure plate. The plate opens the security shutter while the crate remains on it. Walk through the opening. A security guard patrols the corridor beyond it: stay out of the guard's line of sight and escape if spotted. Being caught restarts the chapter.
+## First chapter
+Push the metal crate onto the floor pressure plate to open the security shutter. Move through the guard corridor; crouching reduces the guard's detection range. Reach the illuminated exit at the far end of the station. Being caught restarts the chapter.
 
 ## Project structure
 - `scenes/` — Godot scenes
 - `scripts/main.gd` — chapter assembly and world composition
-- `scripts/player.gd` — player movement and procedural animation
+- `scripts/game_manager.gd` — global run state and restart flow
+- `scripts/player.gd` — player movement, crouch, pushing, and procedural animation
+- `scripts/enemy.gd` — patrol, vision, chase, and capture behavior
+- `scripts/chapter_exit.gd` — chapter completion trigger
 - `scripts/crate.gd` — reusable pushable physics crate
 - `scripts/pressure_plate.gd` — reusable weight-sensitive trigger
 - `scripts/gate.gd` — animated security shutter
