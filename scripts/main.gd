@@ -65,8 +65,8 @@ func _on_run_state_changed(state: String) -> void:
 			objective_label.add_theme_color_override("font_color", Color(0.45, 0.78, 0.62))
 
 func _make_world() -> void:
-	_rect(Vector2.ZERO, Vector2(CHAPTER_CONFIG.world_size.x, 720), Color(0.018, 0.029, 0.039))
-	_rect(Vector2(0, 90), Vector2(WORLD_WIDTH, 510), Color(0.035, 0.052, 0.061))
+	_rect(Vector2.ZERO, CHAPTER_CONFIG.world_size, Color(0.018, 0.029, 0.039))
+	_rect(Vector2(0, 90), Vector2(CHAPTER_CONFIG.world_size.x, 510), Color(0.035, 0.052, 0.061))
 
 	for i in range(13):
 		var x := 35.0 + i * 210.0
@@ -76,18 +76,18 @@ func _make_world() -> void:
 		_rect(Vector2(x - 18, 92), Vector2(18, 500), Color(0.065, 0.082, 0.088))
 		_rect(Vector2(x + 118, 92), Vector2(12, 500), Color(0.055, 0.071, 0.078))
 
-	_rect(Vector2(0, 78), Vector2(WORLD_WIDTH, 18), Color(0.085, 0.105, 0.108))
-	_rect(Vector2(0, 103), Vector2(WORLD_WIDTH, 5), Color(0.11, 0.14, 0.14))
+	_rect(Vector2(0, 78), Vector2(CHAPTER_CONFIG.world_size.x, 18), Color(0.085, 0.105, 0.108))
+	_rect(Vector2(0, 103), Vector2(CHAPTER_CONFIG.world_size.x, 5), Color(0.11, 0.14, 0.14))
 	for i in range(9):
 		var x := 115.0 + i * 285.0
 		_rect(Vector2(x, 120), Vector2(92, 5), Color(0.38, 0.48, 0.47))
 		_rect(Vector2(x + 8, 126), Vector2(76, 2), Color(0.15, 0.22, 0.22))
 		_rect(Vector2(x + 38, 95), Vector2(3, 25), Color(0.12, 0.15, 0.15))
 
-	_rect(Vector2(0, 600), Vector2(WORLD_WIDTH, 90), Color(0.055, 0.073, 0.078))
-	_rect(Vector2(0, 600), Vector2(WORLD_WIDTH, 4), Color(0.20, 0.24, 0.23))
-	_rect(Vector2(0, 650), Vector2(WORLD_WIDTH, 3), Color(0.10, 0.14, 0.14))
-	_rect(Vector2(0, 678), Vector2(WORLD_WIDTH, 12), Color(0.12, 0.15, 0.15))
+	_rect(Vector2(0, 600), Vector2(CHAPTER_CONFIG.world_size.x, 90), Color(0.055, 0.073, 0.078))
+	_rect(Vector2(0, 600), Vector2(CHAPTER_CONFIG.world_size.x, 4), Color(0.20, 0.24, 0.23))
+	_rect(Vector2(0, 650), Vector2(CHAPTER_CONFIG.world_size.x, 3), Color(0.10, 0.14, 0.14))
+	_rect(Vector2(0, 678), Vector2(CHAPTER_CONFIG.world_size.x, 12), Color(0.12, 0.15, 0.15))
 	for i in range(53):
 		_rect(Vector2(i * 50.0, 678), Vector2(25, 3), Color(0.25, 0.20, 0.12))
 
@@ -101,7 +101,7 @@ func _make_world() -> void:
 	_make_sign(Vector2(250, 205), "PLATFORM 04", "SERVICE CLOSED")
 	_make_sign(Vector2(1510, 205), "NORTH EXIT", "NO SIGNAL")
 
-	_make_floor(Vector2(1300, CHAPTER_CONFIG.floor_y), Vector2(WORLD_WIDTH, 60))
+	_make_floor(Vector2(1300, CHAPTER_CONFIG.floor_y), Vector2(CHAPTER_CONFIG.world_size.x, 60))
 	_make_floor(Vector2(600, 560), Vector2(190, 22))
 	_make_floor(Vector2(950, 490), Vector2(160, 22))
 
