@@ -132,9 +132,16 @@ func _make_atmosphere() -> void:
     material.scale_max = 1.3
     material.color = Color(0.58, 0.66, 0.64, 0.28)
     dust.process_material = material
-    var dot := QuadMesh.new()
-    dot.size = Vector2(2.0, 2.0)
-    dust.draw_pass_1 = dot
+    # GPUParticles2D renders a Texture2D (draw_pass_1 belongs to 3D particles).
+    var dust_image := Image.create(8, 8, false, Image.FORMAT_RGBA8)
+    dust_image.fill(Color(0, 0, 0, 0))
+    for py in range(8):
+        for px in range(8):
+            var distance := Vector2(px - 3.5, py - 3.5).length()
+            if distance <= 3.5:
+                var alpha := clampf(1.0 - distance / 4.0, 0.0, 1.0)
+                dust_image.set_pixel(px, py, Color(1, 1, 1, alpha))
+    dust.texture = ImageTexture.create_from_image(dust_image)
     add_child(dust)
 
     # A gentle global grade keeps the scene subdued and cinematic.
