@@ -15,6 +15,7 @@ var _clock := 0.0
 var _walk_clock := 0.0
 
 func _ready() -> void:
+    add_to_group("player")
     var collision := CollisionShape2D.new()
     var capsule := CapsuleShape2D.new()
     capsule.radius = 13.0
