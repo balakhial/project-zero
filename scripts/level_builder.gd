@@ -93,18 +93,18 @@ func _make_world() -> void:
 func _make_puzzle() -> void:
 	var crate := RigidBody2D.new()
 	crate.set_script(CRATE_SCRIPT)
-	crate.position = Vector2(470, 634)
+	crate.position = chapter_definition.crate_position
 	add_child(crate)
 
 	var gate := Node2D.new()
 	gate.name = "Gate"
 	gate.set_script(GATE_SCRIPT)
-	gate.position = Vector2(1150, 660)
+	gate.position = chapter_definition.gate_position
 	add_child(gate)
 
 	var plate := Area2D.new()
 	plate.set_script(PLATE_SCRIPT)
-	plate.position = Vector2(760, 650)
+	plate.position = chapter_definition.pressure_plate_position
 	add_child(plate)
 	plate.configure(gate)
 
@@ -120,13 +120,13 @@ func _make_puzzle() -> void:
 func _make_checkpoint() -> void:
 	var checkpoint := Area2D.new()
 	checkpoint.set_script(CHECKPOINT_SCRIPT)
-	checkpoint.position = Vector2(1320, 660)
+	checkpoint.position = chapter_definition.checkpoint_position
 	add_child(checkpoint)
 
 func _make_auxiliary_lever() -> void:
 	var lever := Node2D.new()
 	lever.set_script(LEVER_SCRIPT)
-	lever.position = Vector2(1240, 660)
+	lever.position = chapter_definition.lever_position
 	add_child(lever)
 	lever.set("persistence_id", "station_gate_aux_lever")
 	lever.configure(get_node_or_null("Gate") as Node2D)
@@ -134,7 +134,7 @@ func _make_auxiliary_lever() -> void:
 func _make_enemy() -> void:
 	var guard := CharacterBody2D.new()
 	guard.set_script(ENEMY_SCRIPT)
-	guard.position = Vector2(1710, 620)
+	guard.position = chapter_definition.enemy_position
 	add_child(guard)
 
 func _make_exit() -> void:
@@ -144,7 +144,7 @@ func _make_exit() -> void:
 	add_child(exit_zone)
 
 func _make_hide_spots() -> void:
-	for spot_position in [Vector2(1410, 660), Vector2(1990, 660)]:
+	for spot_position in chapter_definition.hide_spot_positions:
 		var spot := Node2D.new()
 		spot.set_script(HIDE_SPOT_SCRIPT)
 		spot.position = spot_position
@@ -196,9 +196,9 @@ func _make_cinematic_trigger() -> void:
 	var trigger := Area2D.new()
 	trigger.name = "FirstRevealTrigger"
 	trigger.set_script(CINEMATIC_TRIGGER_SCRIPT)
-	trigger.position = Vector2(1530, 640)
+	trigger.position = chapter_definition.cinematic_trigger_position
 	add_child(trigger)
-	trigger.call("configure", cinematic_director, Vector2(1740, 555), "A SHADOW MOVES BEYOND THE LIGHT")
+	trigger.call("configure", cinematic_director, chapter_definition.cinematic_focus_position, "A SHADOW MOVES BEYOND THE LIGHT")
 
 func _make_sign(pos: Vector2, heading: String, subheading: String) -> void:
 	_rect(pos, Vector2(190, 66), Color(0.025, 0.037, 0.042))
