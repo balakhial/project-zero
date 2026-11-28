@@ -13,10 +13,8 @@ var player: CharacterBody2D
 var state := "patrol"
 var caught := false
 var visual: Node2D
-var body_shape: CollisionShape2D
 var sight_line: Line2D
 var alert_label: Label
-var alert_layer: CanvasLayer
 
 func _ready() -> void:
     name = "StationGuard"
@@ -24,7 +22,7 @@ func _ready() -> void:
     collision_mask = 1
     player = get_tree().get_first_node_in_group("player") as CharacterBody2D
 
-    body_shape = CollisionShape2D.new()
+    var body_shape := CollisionShape2D.new()
     var capsule := CapsuleShape2D.new()
     capsule.radius = 14.0
     capsule.height = 54.0
@@ -36,7 +34,7 @@ func _ready() -> void:
     add_child(visual)
     _build_visual()
 
-    alert_layer = CanvasLayer.new()
+    var alert_layer := CanvasLayer.new()
     add_child(alert_layer)
     alert_label = Label.new()
     alert_label.text = "DETECTED  /  RUN"
@@ -50,8 +48,9 @@ func _ready() -> void:
     sight_line = Line2D.new()
     sight_line.width = 2.0
     sight_line.default_color = Color(0.75, 0.18, 0.12, 0.24)
-    sight_line.points = PackedVector2Array([Vector2.ZERO, Vector2(facing * DETECTION_RANGE, 0)])
+    sight_line.points = PackedVector2Array([Vector2(0, -36), Vector2(DETECTION_RANGE, -36)])
     visual.add_child(sight_line)
+    _update_facing_visual()
 
 func _build_visual() -> void:
     var coat := Polygon2D.new()
@@ -156,7 +155,7 @@ func _update_facing_visual() -> void:
     visual.scale.x = facing
     sight_line.points = PackedVector2Array([
         Vector2(0, -36),
-        Vector2(facing * DETECTION_RANGE, -36)
+        Vector2(DETECTION_RANGE, -36)
     ])
 
 func _catch_player() -> void:
