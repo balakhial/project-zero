@@ -9,6 +9,7 @@ const EXIT_SCRIPT = preload("res://scripts/chapter_exit.gd")
 const HIDE_SPOT_SCRIPT = preload("res://scripts/hide_spot.gd")
 const CHECKPOINT_SCRIPT = preload("res://scripts/checkpoint.gd")
 const LEVER_SCRIPT = preload("res://scripts/lever.gd")
+const GENERATOR_PANEL_SCRIPT = preload("res://scripts/generator_panel.gd")
 const CINEMATIC_DIRECTOR_SCRIPT = preload("res://scripts/cinematic_director.gd")
 const CINEMATIC_TRIGGER_SCRIPT = preload("res://scripts/cinematic_trigger.gd")
 
@@ -25,6 +26,7 @@ func build(definition: ChapterDefinition) -> void:
 	_make_puzzle()
 	_make_checkpoint()
 	_make_auxiliary_lever()
+	_make_generator_panel()
 	_make_enemy()
 	_make_exit()
 	_make_hide_spots()
@@ -130,6 +132,14 @@ func _make_auxiliary_lever() -> void:
 	add_child(lever)
 	lever.set("persistence_id", "station_gate_aux_lever")
 	lever.configure(get_node_or_null("Gate") as Node2D)
+
+func _make_generator_panel() -> void:
+	var panel := Node2D.new()
+	panel.name = "GeneratorPanel"
+	panel.set_script(GENERATOR_PANEL_SCRIPT)
+	panel.position = chapter_definition.generator_panel_position
+	add_child(panel)
+	panel.call("configure", get_node_or_null("Gate"))
 
 func _make_enemy() -> void:
 	var guard := CharacterBody2D.new()
