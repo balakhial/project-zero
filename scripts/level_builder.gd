@@ -12,6 +12,7 @@ const LEVER_SCRIPT = preload("res://scripts/lever.gd")
 const GENERATOR_PANEL_SCRIPT = preload("res://scripts/generator_panel.gd")
 const POWER_LAMP_SCRIPT = preload("res://scripts/power_lamp.gd")
 const CIRCUIT_BREAKER_SCRIPT = preload("res://scripts/circuit_breaker.gd")
+const SECURITY_CAMERA_SCRIPT = preload("res://scripts/security_camera.gd")
 const CINEMATIC_DIRECTOR_SCRIPT = preload("res://scripts/cinematic_director.gd")
 const CINEMATIC_TRIGGER_SCRIPT = preload("res://scripts/cinematic_trigger.gd")
 
@@ -175,6 +176,14 @@ func _make_power_lighting() -> void:
 	alarm.call("configure", true)
 	alarm.call("set_powered", bool(breaker.call("is_circuit_active")))
 	breaker.connect("circuit_changed", Callable(alarm, "set_powered"))
+
+	for camera_position in chapter_definition.security_camera_positions:
+		var camera := Node2D.new()
+		camera.set_script(SECURITY_CAMERA_SCRIPT)
+		camera.position = camera_position
+		add_child(camera)
+		camera.call("configure", get_node_or_null("StationGuard"), bool(breaker.call("is_circuit_active")))
+		breaker.connect("circuit_changed", Callable(camera, "set_powered"))
 
 func _make_enemy() -> void:
 	var guard := CharacterBody2D.new()
