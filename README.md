@@ -14,10 +14,11 @@ An original 2D cinematic puzzle-platformer prototype built with Godot 4.
 - Reusable interaction contract: nearby targets expose `can_interact`, `get_interaction_prompt`, and `interact`; the player selects the nearest valid target
 - Contextual on-screen interaction prompt, with cabinet hiding implemented through the shared contract
 - Two reusable cabinet hide spots let the player break line of sight and escape an active chase
-- Reusable checkpoint beacon that preserves the latest activated respawn position across caught/reload retries
+- Reusable checkpoint beacon with persistent save data; the latest activated respawn position survives scene reloads and game restarts
+- Versioned save data stored in Godot's `user://project_zero_save.cfg` location, separate from project files
 - Reusable lever interaction with independent gate-control requests, allowing multiple puzzle devices to control one gate without overwriting each other
 - Chapter exit trigger and completion state
-- Central GameManager autoload for run state, failure, completion, and restart
+- Central GameManager autoload for run state, failure, completion, restart, and progress persistence
 - Subtle ambient dust particles
 
 ## Requirements
@@ -32,16 +33,16 @@ An original 2D cinematic puzzle-platformer prototype built with Godot 4.
 - **A / D** or **Left / Right**: Move
 - **Space** or **W**: Jump
 - **C**, **S**, or **Down**: Crouch / move quietly
-- **E**: Enter or leave a nearby hiding cabinet
-- **R**: Restart the chapter
+- **E**: Enter or leave a nearby hiding cabinet; operate nearby levers
+- **R**: Restart the chapter from the latest saved checkpoint
 
 ## First chapter
-Push the metal crate onto the floor pressure plate to open the security shutter. Move through the guard corridor; crouching reduces the guard's detection range, and press E beside a cabinet to hide and break pursuit. Reach the illuminated exit at the far end of the station. Being caught restarts the chapter.
+Push the metal crate onto the floor pressure plate to open the security shutter. Move through the guard corridor; crouching reduces the guard's detection range, and press E beside a cabinet to hide and break pursuit. Reach the illuminated exit at the far end of the station. Being caught restarts the chapter from the latest activated checkpoint.
 
 ## Project structure
-- `scenes/` — Godot scenes
+- `scenes/` — chapter scene entry points
 - `scripts/main.gd` — chapter assembly and world composition
-- `scripts/game_manager.gd` — global run state, noise events, and restart flow
+- `scripts/game_manager.gd` — global run state, noise events, restart flow, and persistent progress
 - `scripts/player.gd` — player movement, crouch, pushing, procedural animation, and generic interaction discovery
 - `scripts/enemy.gd` — patrol, hearing, investigation, vision, chase, and capture behavior
 - `scripts/chapter_exit.gd` — chapter completion trigger
