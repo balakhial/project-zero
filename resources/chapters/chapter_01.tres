@@ -14,3 +14,4 @@ floor_y = 690.0
 spawn_position = Vector2(120, 620)
 exit_position = Vector2(2500, 640)
 save_bounds = Rect2(0, 0, 2600, 720)
+camera_bounds = Rect2(0, 0, 2600, 720)
