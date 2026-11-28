@@ -1,0 +1,50 @@
+extends Node2D
+
+var gate_collision: CollisionShape2D
+var gate_visual: ColorRect
+var animation: Tween
+var is_open := false
+
+func _ready() -> void:
+    var solid := StaticBody2D.new()
+    solid.name = "GateBody"
+    add_child(solid)
+
+    gate_collision = CollisionShape2D.new()
+    var shape := RectangleShape2D.new()
+    shape.size = Vector2(30, 220)
+    gate_collision.shape = shape
+    gate_collision.position = Vector2(0, -110)
+    solid.add_child(gate_collision)
+
+    gate_visual = ColorRect.new()
+    gate_visual.position = Vector2(-15, -220)
+    gate_visual.size = Vector2(30, 220)
+    gate_visual.color = Color(0.20, 0.25, 0.25)
+    add_child(gate_visual)
+
+    for i in range(4):
+        var bar := ColorRect.new()
+        bar.position = Vector2(-12, -210 + i * 55)
+        bar.size = Vector2(24, 5)
+        bar.color = Color(0.38, 0.43, 0.40)
+        add_child(bar)
+
+func set_open(value: bool) -> void:
+    if is_open == value:
+        return
+    is_open = value
+    if animation and animation.is_running():
+        animation.kill()
+
+    if value:
+        gate_collision.set_deferred("disabled", true)
+        animation = create_tween()
+        animation.set_parallel(true)
+        animation.tween_property(gate_visual, "position:y", -330.0, 0.65).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+        animation.tween_property(gate_visual, "modulate:a", 0.45, 0.65)
+    else:
+        gate_collision.set_deferred("disabled", false)
+        gate_visual.modulate.a = 1.0
+        animation = create_tween()
+        animation.tween_property(gate_visual, "position:y", -220.0, 0.45).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
