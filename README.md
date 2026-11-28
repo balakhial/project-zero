@@ -15,6 +15,7 @@ An original 2D cinematic puzzle-platformer prototype built with Godot 4.
 - Contextual on-screen interaction prompt, with cabinet hiding implemented through the shared contract
 - Two reusable cabinet hide spots let the player break line of sight and escape an active chase
 - Reusable checkpoint beacon that preserves the latest activated respawn position across caught/reload retries
+- Reusable lever interaction with independent gate-control requests, allowing multiple puzzle devices to control one gate without overwriting each other
 - Chapter exit trigger and completion state
 - Central GameManager autoload for run state, failure, completion, and restart
 - Subtle ambient dust particles
@@ -45,6 +46,7 @@ Push the metal crate onto the floor pressure plate to open the security shutter.
 - `scripts/enemy.gd` — patrol, hearing, investigation, vision, chase, and capture behavior
 - `scripts/chapter_exit.gd` — chapter completion trigger
 - `scripts/checkpoint.gd` — reusable checkpoint trigger and activation visuals
+- `scripts/lever.gd` — reusable interactable lever with state signal and target-device configuration
 - `scripts/hide_spot.gd` — reusable hiding cabinet, occupancy logic, and interaction contract implementation
 - `scripts/crate.gd` — reusable pushable physics crate with noise emission
 - `scripts/pressure_plate.gd` — reusable weight-sensitive trigger
