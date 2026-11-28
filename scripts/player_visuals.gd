@@ -17,12 +17,24 @@ var _crouch_blend := 0.0
 var _air_blend := 0.0
 var _push_blend := 0.0
 var _landing_timer := 0.0
+var _dust_timer := 0.0
+var _dust_side := 1.0
+var _last_step_cycle := -1
 
 func update_pose(delta: float, horizontal_speed: float, grounded: bool, crouched: bool, pushing: bool, landed: bool) -> void:
 	var moving := absf(horizontal_speed) > 8.0 and grounded and not pushing
 	if moving:
 		_walk_phase += delta * (7.2 if crouched else 10.2)
+		var step_cycle := int(floor(_walk_phase / PI))
+		if step_cycle != _last_step_cycle:
+			if _last_step_cycle >= 0:
+				_dust_timer = 0.16 if not crouched else 0.08
+				_dust_side = -1.0 if step_cycle % 2 == 0 else 1.0
+			_last_step_cycle = step_cycle
+	else:
+		_last_step_cycle = int(floor(_walk_phase / PI))
 	_idle_phase += delta
+	_dust_timer = maxf(_dust_timer - delta, 0.0)
 	_move_blend = move_toward(_move_blend, 1.0 if moving else 0.0, delta * 7.0)
 	_crouch_blend = move_toward(_crouch_blend, 1.0 if crouched else 0.0, delta * 9.0)
 	_air_blend = move_toward(_air_blend, 0.0 if grounded else 1.0, delta * 8.0)
@@ -39,20 +51,31 @@ func _draw() -> void:
 	var stride_length := lerpf(7.0, 3.8, crouch)
 	var stride := sin(_walk_phase) * stride_length * _move_blend
 	var idle_bob := sin(_idle_phase * 2.0) * 0.45 * (1.0 - _move_blend) * (1.0 - crouch)
+	var walk_bob := absf(sin(_walk_phase * 2.0)) * 1.1 * _move_blend * (1.0 - air)
 	var landing_compression := sin((_landing_timer / 0.18) * PI) * 2.2
 	var drop := crouch * 10.0 + landing_compression
 	var push_lean := _push_blend * 3.5
-	var hip := Vector2(-1.0, -24.0 + drop * 0.65 + idle_bob)
-	var shoulder := Vector2(push_lean, -40.0 + drop + idle_bob + _push_blend * 1.5)
-	var head_center := Vector2(2.5 + push_lean, -51.0 + drop + idle_bob - air * 1.5)
+	var hip := Vector2(-1.0, -24.0 + drop * 0.65 + idle_bob + walk_bob)
+	var shoulder := Vector2(push_lean + sin(_walk_phase) * 0.7 * _move_blend, -40.0 + drop + idle_bob + walk_bob + _push_blend * 1.5)
+	var head_center := Vector2(2.5 + push_lean, -51.0 + drop + idle_bob + walk_bob - air * 1.5)
 
 	_draw_shadow()
+	_draw_step_dust()
 	_draw_back_leg(hip, stride, crouch, air)
 	_draw_back_arm(shoulder, stride, crouch, air)
 	_draw_coat(shoulder, hip, crouch, air)
 	_draw_front_leg(hip, stride, crouch, air)
 	_draw_front_arm(shoulder, stride, crouch, air) 
 	_draw_head(head_center, crouch, air)
+
+func _draw_step_dust() -> void:
+	if _dust_timer <= 0.0:
+		return
+	var strength := _dust_timer / 0.16
+	for index in range(3):
+		var spread := float(index - 1)
+		var center := Vector2(_dust_side * (5.0 + (1.0 - strength) * 7.0) + spread * 3.0, -2.0 - (1.0 - strength) * 4.0)
+		draw_circle(center, (1.0 + strength * 1.4) * (1.0 - absf(spread) * 0.18), Color(0.48, 0.49, 0.43, strength * 0.22))
 
 func _draw_shadow() -> void:
 	var points := PackedVector2Array()
