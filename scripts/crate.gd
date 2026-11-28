@@ -3,12 +3,14 @@ extends RigidBody2D
 func _ready() -> void:
     name = "PushableCrate"
     add_to_group("pushable")
-    mass = 2.0
+    mass = 0.8
     gravity_scale = 1.0
     lock_rotation = true
+    can_sleep = false
     continuous_cd = RigidBody2D.CCD_MODE_CAST_RAY
+
     var physics := PhysicsMaterial.new()
-    physics.friction = 1.0
+    physics.friction = 0.65
     physics.bounce = 0.0
     physics_material_override = physics
 
