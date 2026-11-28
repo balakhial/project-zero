@@ -2,16 +2,24 @@ extends Node
 
 signal run_state_changed(state: String)
 signal noise_emitted(position: Vector2, loudness: float)
+signal checkpoint_changed(position: Vector2)
 
 const STATE_PLAYING := "playing"
 const STATE_CAUGHT := "caught"
 const STATE_COMPLETED := "completed"
 
 var state := STATE_PLAYING
+var checkpoint_position := Vector2(120, 620)
 
 func reset_run() -> void:
 	state = STATE_PLAYING
 	run_state_changed.emit(state)
+
+func set_checkpoint(world_position: Vector2) -> void:
+	if checkpoint_position.distance_to(world_position) < 1.0:
+		return
+	checkpoint_position = world_position
+	checkpoint_changed.emit(checkpoint_position)
 
 func report_noise(world_position: Vector2, loudness: float) -> void:
 	noise_emitted.emit(world_position, loudness)
