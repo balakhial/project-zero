@@ -16,6 +16,7 @@ var body_collision: CollisionShape2D
 var body_capsule: CapsuleShape2D
 var is_crouching := false
 var is_hidden := false
+var cinematic_lock := false
 var active_hide_spot: Node2D
 var _clock := 0.0
 var _walk_clock := 0.0
@@ -108,6 +109,11 @@ func _physics_process(delta: float) -> void:
 	if not GameManager.is_run_active():
 		velocity.x = 0.0
 		_apply_gravity(delta)
+		move_and_slide()
+		return
+
+	if cinematic_lock:
+		velocity = Vector2.ZERO
 		move_and_slide()
 		return
 
