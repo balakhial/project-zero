@@ -8,6 +8,7 @@ var cabinet_visual: Node2D
 func _ready() -> void:
 	name = "HideSpot"
 	add_to_group("hide_spot")
+	add_to_group("interactable")
 	_build_visual()
 
 func _build_visual() -> void:
@@ -46,11 +47,22 @@ func _build_visual() -> void:
 	cabinet_visual.add_child(handle)
 
 	var label := Label.new()
-	label.text = "E  /  HIDE"
-	label.position = Vector2(-35, -137)
-	label.add_theme_font_size_override("font_size", 10)
-	label.add_theme_color_override("font_color", Color(0.56, 0.67, 0.62, 0.85))
+	label.text = "STORAGE"
+	label.position = Vector2(-25, -137)
+	label.add_theme_font_size_override("font_size", 9)
+	label.add_theme_color_override("font_color", Color(0.36, 0.45, 0.42, 0.75))
 	cabinet_visual.add_child(label)
+
+func can_interact(candidate: CharacterBody2D) -> bool:
+	if is_instance_valid(occupant) and occupant != candidate:
+		return false
+	return candidate.global_position.distance_to(global_position + Vector2(0, -20)) <= INTERACTION_RANGE
+
+func get_interaction_prompt(_candidate: CharacterBody2D) -> String:
+	return "E  /  HIDE IN CABINET"
+
+func interact(candidate: CharacterBody2D) -> void:
+	try_hide(candidate)
 
 func try_hide(candidate: CharacterBody2D) -> bool:
 	if is_instance_valid(occupant):
