@@ -8,6 +8,7 @@ const ENEMY_SCRIPT = preload("res://scripts/enemy.gd")
 const EXIT_SCRIPT = preload("res://scripts/chapter_exit.gd")
 const HIDE_SPOT_SCRIPT = preload("res://scripts/hide_spot.gd")
 const CHECKPOINT_SCRIPT = preload("res://scripts/checkpoint.gd")
+const LEVER_SCRIPT = preload("res://scripts/lever.gd")
 const WORLD_WIDTH := 2600.0
 const FLOOR_Y := 690.0
 
@@ -20,6 +21,7 @@ func _ready() -> void:
 	_make_world()
 	_make_puzzle()
 	_make_checkpoint()
+	_make_auxiliary_lever()
 	_make_enemy()
 	_make_exit()
 	_make_hide_spots()
@@ -113,6 +115,7 @@ func _make_puzzle() -> void:
 	add_child(crate)
 
 	var gate := Node2D.new()
+	gate.name = "Gate"
 	gate.set_script(GATE_SCRIPT)
 	gate.position = Vector2(1150, 660)
 	add_child(gate)
@@ -137,6 +140,13 @@ func _make_checkpoint() -> void:
 	checkpoint.set_script(CHECKPOINT_SCRIPT)
 	checkpoint.position = Vector2(1320, 660)
 	add_child(checkpoint)
+
+func _make_auxiliary_lever() -> void:
+	var lever := Node2D.new()
+	lever.set_script(LEVER_SCRIPT)
+	lever.position = Vector2(1240, 660)
+	add_child(lever)
+	lever.configure(get_node_or_null("Gate") as Node2D)
 
 func _make_enemy() -> void:
 	var guard := CharacterBody2D.new()
