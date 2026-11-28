@@ -1,5 +1,7 @@
 extends Node2D
 
+signal power_changed(is_powered: bool)
+
 const INTERACTION_RANGE := 110.0
 const PUZZLE_FLAG := "station_generator_powered"
 
@@ -32,6 +34,7 @@ func interact(_actor: Node2D) -> void:
 	if is_instance_valid(target_gate):
 		target_gate.call("set_open", is_powered, &"generator_power")
 	_update_visuals()
+	power_changed.emit(is_powered)
 
 func _build_visuals() -> void:
 	var cabinet := ColorRect.new()
