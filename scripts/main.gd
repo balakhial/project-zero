@@ -61,7 +61,7 @@ func _on_run_state_changed(state: String) -> void:
 			objective_label.text = "SIGNAL LOST  /  RESTARTING"
 			objective_label.add_theme_color_override("font_color", Color(0.9, 0.24, 0.18))
 		GameManager.STATE_COMPLETED:
-			objective_label.text = "CHAPTER 01 COMPLETE  /  YOU ESCAPED"
+			objective_label.text = GameManager.chapter_title + " COMPLETE  /  YOU ESCAPED"
 			objective_label.add_theme_color_override("font_color", Color(0.45, 0.78, 0.62))
 
 func _make_world() -> void:
@@ -101,7 +101,7 @@ func _make_world() -> void:
 	_make_sign(Vector2(250, 205), "PLATFORM 04", "SERVICE CLOSED")
 	_make_sign(Vector2(1510, 205), "NORTH EXIT", "NO SIGNAL")
 
-	_make_floor(Vector2(1300, CHAPTER_CONFIG.floor_y), Vector2(CHAPTER_CONFIG.world_size.x, 60))
+	_make_floor(Vector2(CHAPTER_CONFIG.world_size.x * 0.5, CHAPTER_CONFIG.floor_y), Vector2(CHAPTER_CONFIG.world_size.x, 60))
 	_make_floor(Vector2(600, 560), Vector2(190, 22))
 	_make_floor(Vector2(950, 490), Vector2(160, 22))
 
