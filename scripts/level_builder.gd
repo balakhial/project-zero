@@ -11,6 +11,7 @@ const CHECKPOINT_SCRIPT = preload("res://scripts/checkpoint.gd")
 const LEVER_SCRIPT = preload("res://scripts/lever.gd")
 const GENERATOR_PANEL_SCRIPT = preload("res://scripts/generator_panel.gd")
 const POWER_LAMP_SCRIPT = preload("res://scripts/power_lamp.gd")
+const CIRCUIT_BREAKER_SCRIPT = preload("res://scripts/circuit_breaker.gd")
 const CINEMATIC_DIRECTOR_SCRIPT = preload("res://scripts/cinematic_director.gd")
 const CINEMATIC_TRIGGER_SCRIPT = preload("res://scripts/cinematic_trigger.gd")
 
@@ -144,16 +145,27 @@ func _make_generator_panel() -> void:
 	panel.call("configure", get_node_or_null("Gate"))
 
 func _make_power_lighting() -> void:
-	var panel := get_node_or_null("GeneratorPanel")
+	var generator := get_node_or_null("GeneratorPanel")
 	var powered := GameManager.get_puzzle_flag("station_generator_powered", false)
-	for lamp_position in chapter_definition.power_lamp_positions:
+	var breaker := Node2D.new()
+	breaker.name = "AuxiliaryCircuitBreaker"
+	breaker.set_script(CIRCUIT_BREAKER_SCRIPT)
+	breaker.position = chapter_definition.circuit_breaker_position
+	add_child(breaker)
+	breaker.call("configure", generator)
+
+	for index in range(chapter_definition.power_lamp_positions.size()):
 		var lamp := Node2D.new()
 		lamp.set_script(POWER_LAMP_SCRIPT)
-		lamp.position = lamp_position
+		lamp.position = chapter_definition.power_lamp_positions[index]
 		add_child(lamp)
-		lamp.call("set_powered", powered)
-		if is_instance_valid(panel):
-			panel.connect("power_changed", Callable(lamp, "set_powered"))
+		if index < 2:
+			lamp.call("set_powered", powered)
+			if is_instance_valid(generator):
+				generator.connect("power_changed", Callable(lamp, "set_powered"))
+		else:
+			lamp.call("set_powered", bool(breaker.call("is_circuit_active")))
+			breaker.connect("circuit_changed", Callable(lamp, "set_powered"))
 
 	var alarm := Node2D.new()
 	alarm.name = "PowerAlarmBeacon"
@@ -161,9 +173,8 @@ func _make_power_lighting() -> void:
 	alarm.position = chapter_definition.power_alarm_position
 	add_child(alarm)
 	alarm.call("configure", true)
-	alarm.call("set_powered", powered)
-	if is_instance_valid(panel):
-		panel.connect("power_changed", Callable(alarm, "set_powered"))
+	alarm.call("set_powered", bool(breaker.call("is_circuit_active")))
+	breaker.connect("circuit_changed", Callable(alarm, "set_powered"))
 
 func _make_enemy() -> void:
 	var guard := CharacterBody2D.new()
