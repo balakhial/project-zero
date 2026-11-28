@@ -20,6 +20,8 @@ var active_hide_spot: Node2D
 var _clock := 0.0
 var _walk_clock := 0.0
 var _footstep_timer := 0.0
+var interaction_prompt: Label
+var _current_interactable: Node
 
 func _ready() -> void:
 	add_to_group("player")
@@ -81,6 +83,17 @@ func _ready() -> void:
 	add_child(camera)
 	camera.make_current()
 
+	var ui_layer := CanvasLayer.new()
+	ui_layer.name = "PlayerHUD"
+	add_child(ui_layer)
+
+	interaction_prompt = Label.new()
+	interaction_prompt.position = Vector2(28, 132)
+	interaction_prompt.add_theme_font_size_override("font_size", 12)
+	interaction_prompt.add_theme_color_override("font_color", Color(0.72, 0.82, 0.76, 0.95))
+	interaction_prompt.visible = false
+	ui_layer.add_child(interaction_prompt)
+
 func _make_limb(points: PackedVector2Array, tint: Color, pivot: Vector2) -> Polygon2D:
 	var limb := Polygon2D.new()
 	limb.polygon = points
@@ -98,11 +111,14 @@ func _physics_process(delta: float) -> void:
 
 	if is_hidden:
 		velocity = Vector2.ZERO
+		interaction_prompt.text = "E  /  LEAVE HIDING PLACE"
+		interaction_prompt.visible = true
 		if Input.is_action_just_pressed("interact"):
 			_leave_hide_spot()
 		return
 
-	if Input.is_action_just_pressed("interact") and _try_enter_hide_spot():
+	_update_interaction_prompt()
+	if Input.is_action_just_pressed("interact") and _interact_with_nearest():
 		return
 
 	var direction := Input.get_axis("move_left", "move_right")
@@ -129,11 +145,39 @@ func _emit_footstep_noise(delta: float) -> void:
 	_footstep_timer = 0.68 if is_crouching else 0.46
 	GameManager.report_noise(global_position, loudness)
 
-func _try_enter_hide_spot() -> bool:
-	for node in get_tree().get_nodes_in_group("hide_spot"):
-		if bool(node.call("try_hide", self)):
-			return true
-	return false
+func _find_nearest_interactable() -> Node:
+	var nearest: Node
+	var nearest_distance := INF
+
+	for node in get_tree().get_nodes_in_group("interactable"):
+		if not is_instance_valid(node) or not node.has_method("can_interact"):
+			continue
+		if not bool(node.call("can_interact", self)):
+			continue
+		if not node is Node2D:
+			continue
+
+		var distance := global_position.distance_to((node as Node2D).global_position)
+		if distance < nearest_distance:
+			nearest_distance = distance
+			nearest = node
+
+	return nearest
+
+func _update_interaction_prompt() -> void:
+	_current_interactable = _find_nearest_interactable()
+	if is_instance_valid(_current_interactable) and _current_interactable.has_method("get_interaction_prompt"):
+		interaction_prompt.text = str(_current_interactable.call("get_interaction_prompt", self))
+		interaction_prompt.visible = not interaction_prompt.text.is_empty()
+	else:
+		interaction_prompt.visible = false
+
+func _interact_with_nearest() -> bool:
+	var target := _find_nearest_interactable()
+	if not is_instance_valid(target) or not target.has_method("interact"):
+		return false
+	target.call("interact", self)
+	return true
 
 func _leave_hide_spot() -> void:
 	if is_instance_valid(active_hide_spot):
