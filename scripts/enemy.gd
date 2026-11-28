@@ -105,6 +105,12 @@ func _physics_process(delta: float) -> void:
 	if not is_instance_valid(player):
 		player = get_tree().get_first_node_in_group("player") as CharacterBody2D
 
+	if is_instance_valid(player) and player.is_hidden and state != "patrol":
+		state = "patrol"
+		alert_label.visible = false
+		sight_line.default_color = Color(0.75, 0.18, 0.12, 0.24)
+		velocity.x = 0.0
+
 	if state == "patrol":
 		_patrol()
 		if _can_see_player():
