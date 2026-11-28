@@ -28,7 +28,7 @@ func _setup_input() -> void:
 	_bind_key("move_right", KEY_RIGHT)
 	_bind_key("jump", KEY_SPACE)
 	_bind_key("jump", KEY_W)
-	_bind_key("crouch", KEY_CTRL)
+	_bind_key("crouch", KEY_C)
 	_bind_key("crouch", KEY_S)
 	_bind_key("crouch", KEY_DOWN)
 	_bind_key("restart", KEY_R)
