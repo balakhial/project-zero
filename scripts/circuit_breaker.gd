@@ -33,6 +33,9 @@ func set_supply_available(value: bool) -> void:
 	_update_visuals()
 	circuit_changed.emit(enabled and supply_available)
 
+func is_circuit_active() -> bool:
+	return enabled and supply_available
+
 func can_interact(actor: Node2D) -> bool:
 	return is_instance_valid(actor) and actor.global_position.distance_to(global_position) <= INTERACTION_RANGE
 
