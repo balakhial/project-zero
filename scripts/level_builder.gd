@@ -10,9 +10,11 @@ const HIDE_SPOT_SCRIPT = preload("res://scripts/hide_spot.gd")
 const CHECKPOINT_SCRIPT = preload("res://scripts/checkpoint.gd")
 const LEVER_SCRIPT = preload("res://scripts/lever.gd")
 const CINEMATIC_DIRECTOR_SCRIPT = preload("res://scripts/cinematic_director.gd")
+const CINEMATIC_TRIGGER_SCRIPT = preload("res://scripts/cinematic_trigger.gd")
 
 var chapter_definition: ChapterDefinition
 var objective_label: Label
+var cinematic_director: Node
 
 func build(definition: ChapterDefinition) -> void:
 	if definition == null:
@@ -28,6 +30,7 @@ func build(definition: ChapterDefinition) -> void:
 	_make_hide_spots()
 	_make_atmosphere()
 	_make_cinematic_director()
+	_make_cinematic_trigger()
 
 func on_run_state_changed(state: String) -> void:
 	if not is_instance_valid(objective_label):
@@ -184,10 +187,18 @@ func _make_atmosphere() -> void:
 	add_child(grade)
 
 func _make_cinematic_director() -> void:
-	var director := Node.new()
-	director.name = "CinematicDirector"
-	director.set_script(CINEMATIC_DIRECTOR_SCRIPT)
-	add_child(director)
+	cinematic_director = Node.new()
+	cinematic_director.name = "CinematicDirector"
+	cinematic_director.set_script(CINEMATIC_DIRECTOR_SCRIPT)
+	add_child(cinematic_director)
+
+func _make_cinematic_trigger() -> void:
+	var trigger := Area2D.new()
+	trigger.name = "FirstRevealTrigger"
+	trigger.set_script(CINEMATIC_TRIGGER_SCRIPT)
+	trigger.position = Vector2(1530, 640)
+	add_child(trigger)
+	trigger.call("configure", cinematic_director, Vector2(1740, 555), "A SHADOW MOVES BEYOND THE LIGHT")
 
 func _make_sign(pos: Vector2, heading: String, subheading: String) -> void:
 	_rect(pos, Vector2(190, 66), Color(0.025, 0.037, 0.042))
