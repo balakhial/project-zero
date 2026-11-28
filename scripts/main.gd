@@ -6,6 +6,7 @@ const PLATE_SCRIPT = preload("res://scripts/pressure_plate.gd")
 const GATE_SCRIPT = preload("res://scripts/gate.gd")
 const ENEMY_SCRIPT = preload("res://scripts/enemy.gd")
 const EXIT_SCRIPT = preload("res://scripts/chapter_exit.gd")
+const HIDE_SPOT_SCRIPT = preload("res://scripts/hide_spot.gd")
 const WORLD_WIDTH := 2600.0
 const FLOOR_Y := 690.0
 
@@ -19,6 +20,7 @@ func _ready() -> void:
 	_make_puzzle()
 	_make_enemy()
 	_make_exit()
+	_make_hide_spots()
 	_make_atmosphere()
 
 func _setup_input() -> void:
@@ -31,6 +33,7 @@ func _setup_input() -> void:
 	_bind_key("crouch", KEY_C)
 	_bind_key("crouch", KEY_S)
 	_bind_key("crouch", KEY_DOWN)
+	_bind_key("interact", KEY_E)
 	_bind_key("restart", KEY_R)
 
 func _bind_key(action: String, key: Key) -> void:
@@ -119,7 +122,7 @@ func _make_puzzle() -> void:
 	plate.configure(gate)
 
 	objective_label = Label.new()
-	objective_label.text = "OBJECTIVE  /  Push the crate onto the plate, then evade the guard"
+	objective_label.text = "OBJECTIVE  /  Open the shutter and reach the exit\nCROUCH to stay quiet  |  E at cabinets to hide"
 	objective_label.position = Vector2(28, 88)
 	objective_label.add_theme_font_size_override("font_size", 13)
 	objective_label.add_theme_color_override("font_color", Color(0.65, 0.70, 0.67))
@@ -138,6 +141,13 @@ func _make_exit() -> void:
 	exit_zone.set_script(EXIT_SCRIPT)
 	exit_zone.position = Vector2(2500, 640)
 	add_child(exit_zone)
+
+func _make_hide_spots() -> void:
+	for spot_position in [Vector2(1410, 660), Vector2(1990, 660)]:
+		var spot := Node2D.new()
+		spot.set_script(HIDE_SPOT_SCRIPT)
+		spot.position = spot_position
+		add_child(spot)
 
 func _make_atmosphere() -> void:
 	var dust := GPUParticles2D.new()
