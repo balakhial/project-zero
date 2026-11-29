@@ -7,6 +7,7 @@ An original 2D cinematic puzzle-platformer prototype built with Godot 4.
 - Chapter-specific objective resources validated before world assembly and rendered by a reusable ObjectiveTracker outside LevelBuilder's gameplay logic
 - Cinematic station blockout with distant tunnel and signage
 - Player movement, jump, crouch, and procedural movement poses
+- Acceleration-based player locomotion with grounded braking/friction and reduced airborne steering through a reusable PlayerMotionModel
 - Pushable physics crate
 - Pressure plate that opens an animated security shutter
 - Patrol guard with directional vision, line-of-sight checks, chase behavior, and caught/retry loop
@@ -68,7 +69,8 @@ Push the metal crate onto the floor pressure plate to open the security shutter.
 - `scripts/event_bus.gd` — typed publish/subscribe contracts for run state, noise, checkpoints, puzzle flags, gate state, and security alerts
 - `scripts/save_service.gd` — versioned ConfigFile serialization, legacy-save migration, bounds validation, and chapter-scoped progress
 - `scripts/game_manager.gd` — global run state, event publication, and restart flow
-- `scripts/player.gd` — player movement, crouch, pushing, procedural animation, and generic interaction discovery
+- `scripts/player.gd` — player physics orchestration, traversal, crouch, pushing, and generic interaction discovery
+- `scripts/player_motion_model.gd` — deterministic grounded/airborne acceleration, braking, and friction model
 - `scripts/enemy.gd` — guard movement, patrol/investigation/chase behavior, and capture execution
 - `scripts/guard_state_machine.gd` — validated guard AI states and legal transition rules
 - `scripts/guard_movement_component.gd` — reusable guard locomotion, patrol boundaries, steering, and gravity
@@ -85,6 +87,9 @@ Push the metal crate onto the floor pressure plate to open the security shutter.
 
 ## Collaboration
 Pull the latest changes with `git pull origin main`. Keep commits small and descriptive.
+
+## Player locomotion model
+Horizontal movement uses a dedicated deterministic motion model rather than snapping directly to the requested speed. Ground acceleration, direction-reversal braking, release friction, and weaker airborne steering are independently tuned; CharacterBody2D remains responsible for collision resolution. The model is covered by headless smoke tests.
 
 ## Traversal improvements
 - Buffered jump input and a short coyote-time window make platforming more forgiving.
