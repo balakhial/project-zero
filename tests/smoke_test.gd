@@ -59,8 +59,8 @@ func _run() -> void:
 	_expect(state_machine.transition_to(GuardStateMachine.CHASE), "GuardStateMachine must allow investigate-to-chase")
 	_expect(not state_machine.can_transition_to(GuardStateMachine.INVESTIGATE), "GuardStateMachine must reject chase-to-investigate")
 	_expect(state_machine.current_state == GuardStateMachine.CHASE, "Rejected transition queries must preserve the current guard state")
-	state_machine.free()
 	_expect(state_machine.transition_to(GuardStateMachine.PATROL), "GuardStateMachine must allow chase-to-patrol")
+	state_machine.free()
 	var movement_test_actor := CharacterBody2D.new()
 	var movement_test := GUARD_MOVEMENT_COMPONENT_SCRIPT.new() as GuardMovementComponent
 	movement_test.configure(movement_test_actor, 100.0, 200.0, -1.0)
