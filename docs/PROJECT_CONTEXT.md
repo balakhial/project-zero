@@ -1,6 +1,6 @@
 # PROJECT ZERO — Project Context
 
-Last updated: 2026-11-28
+Last updated: 2026-11-29
 
 ## Purpose and creative direction
 PROJECT ZERO is an original 2D cinematic puzzle-platformer prototype built with Godot 4. Its intended presentation is a restrained, atmospheric silhouette style inspired by the mood, lighting, framing, and environmental storytelling of cinematic puzzle-platformers such as INSIDE. The project must remain an original work: do not copy proprietary characters, assets, levels, or exact compositions.
@@ -45,8 +45,10 @@ The latest source change adds an early ledge-mantle implementation:
 - During a 0.30-second smoothstep movement, the player collision shape is temporarily disabled and then restored.
 - The visual script receives a climbing flag and blends the arms/upper body into a climbing pose.
 - A GDScript type-inference error involving the ray hit dictionary was fixed by explicitly typing the ledge position and height.
+- Jump buffering (0.13 seconds) and coyote time (0.11 seconds) have been added to make jumps more forgiving.
+- Crouch release now checks three upward rays above the character. If a low ceiling blocks standing clearance, the character stays crouched; the capsule only returns to standing dimensions when clearance is available.
 
-Important: mantle is implemented in source but has NOT yet been confirmed in the user's local Godot runtime. Its ray origin/target geometry, ledge detection, collision restoration, and clearance behavior still need hands-on testing. Do not describe it as runtime-validated.
+Important: mantle, low-ceiling clearance, coyote time, and jump buffering are implemented in source but have NOT yet been confirmed in the user's local Godot runtime. Its ray origin/target geometry, ledge detection, collision restoration, and clearance behavior still need hands-on testing. Do not describe it as runtime-validated.
 
 ## Latest relevant source identifiers
 - `scripts/player.gd` latest known blob SHA: `940d738274c0d6a4063733f8c48a4d46b1f5017b`
@@ -62,10 +64,11 @@ These are historical identifiers from the development handoff. Always fetch curr
 ## Next development priorities
 1. Ask the user to run the latest project in Godot and report any parser/runtime errors or mantle behavior problems. Fix reported errors before adding more systems.
 2. Validate mantle on both existing raised platforms and ordinary floor edges. Refine ray placement, ledge-top determination, target offset, clearance test, and collision restoration if needed.
-3. Implement low-obstacle traversal and intentional crouch-under geometry, ensuring the standing capsule cannot pass through low ceilings and the crouched player can.
-4. Improve traversal feedback: clear climbing/landing poses, reliable interaction prompts, and consistent collision/physics transitions.
-5. Continue building reusable environmental puzzle and stealth systems, then move from procedural blockout toward original art, lighting, sound, and level polish.
-6. Keep chapter content data-driven so future chapters can reuse the player, AI, interaction, save, and cinematic systems.
+3. Add intentional low-ceiling geometry and test crouch/stand transitions against it; refine ray clearance if necessary.
+4. Validate mantle on both existing raised platforms and ordinary floor edges. Refine ray placement, ledge-top determination, target offset, clearance test, and collision restoration if needed.
+5. Improve traversal feedback: clear climbing/landing poses, reliable interaction prompts, and consistent collision/physics transitions.
+6. Continue building reusable environmental puzzle and stealth systems, then move from procedural blockout toward original art, lighting, sound, and level polish.
+7. Keep chapter content data-driven so future chapters can reuse the player, AI, interaction, save, and cinematic systems.
 
 ## Collaboration and safe Git workflow
 The user works locally on Windows and expects changes to be committed to GitHub. For every repository change:
@@ -86,3 +89,10 @@ git pull origin main
 ```
 
 Then open the project in Godot and press F5. The user should report the complete error text if Godot shows an error.
+
+
+## Development update — 2026-11-29
+- Added crouch clearance protection in `scripts/player.gd`: three upward ray checks prevent the player from standing into a low ceiling.
+- Added coyote time (0.11 s) and jump input buffering (0.13 s) in `scripts/player.gd`.
+- Updated README controls/feature summary to reflect the traversal work.
+- These changes are committed to GitHub but remain unverified in the user's local Godot runtime.
