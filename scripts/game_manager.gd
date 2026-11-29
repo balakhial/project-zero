@@ -64,7 +64,7 @@ func set_puzzle_flag(flag_id: String, value: bool) -> void:
 	if puzzle_flags.has(flag_id) and bool(puzzle_flags[flag_id]) == value:
 		return
 	puzzle_flags[flag_id] = value
-	_save_progress()
+	_persist_progress()
 	puzzle_flag_changed.emit(flag_id, value)
 	EventBus.publish_puzzle_flag(flag_id, value)
 
@@ -95,7 +95,7 @@ func complete_chapter() -> void:
 	state = STATE_COMPLETED
 	if not completed_chapters.has(chapter_id):
 		completed_chapters.append(chapter_id)
-	_save_progress()
+	_persist_progress()
 	run_state_changed.emit(state)
 	EventBus.publish_run_state(state)
 
