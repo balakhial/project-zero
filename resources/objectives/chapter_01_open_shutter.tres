@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ObjectiveDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/objective_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+objective_id = "open_shutter"
+title = "OPEN THE SECURITY SHUTTER"
+description = "Clear the shutter and proceed to the station exit."
+requires_external_state = true
