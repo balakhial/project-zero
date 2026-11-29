@@ -6,11 +6,13 @@ const DETECTION_RANGE := 390.0
 const CROUCH_DETECTION_RANGE := 155.0
 const CATCH_DISTANCE := 34.0
 const GRAVITY := 980.0
+const PERCEPTION_COMPONENT_SCRIPT = preload("res://scripts/perception_component.gd")
 
 var patrol_left := 1510.0
 var patrol_right := 1940.0
 var facing := -1.0
 var player: CharacterBody2D
+var perception: PerceptionComponent
 var state := "patrol"
 var caught := false
 var visual: Node2D
@@ -25,6 +27,9 @@ func _ready() -> void:
 	collision_layer = 2
 	collision_mask = 1
 	player = get_tree().get_first_node_in_group("player") as CharacterBody2D
+	perception = PERCEPTION_COMPONENT_SCRIPT.new() as PerceptionComponent
+	perception.name = "PerceptionComponent"
+	add_child(perception)
 	EventBus.noise_emitted.connect(_on_noise_emitted)
 	EventBus.security_alert.connect(on_security_alert)
 
@@ -159,7 +164,7 @@ func _on_noise_emitted(noise_position: Vector2, loudness: float) -> void:
 		return
 	if is_instance_valid(player) and player.is_hidden:
 		return
-	if global_position.distance_to(noise_position) > loudness:
+	if not is_instance_valid(perception) or not perception.can_hear_position(self, noise_position, loudness):
 		return
 
 	state = "investigate"
@@ -198,22 +203,19 @@ func _chase_player() -> void:
 	velocity.x = facing * CHASE_SPEED
 
 func _can_see_player() -> bool:
-	if not is_instance_valid(player) or player.is_hidden:
+	if not is_instance_valid(perception) or not is_instance_valid(player):
 		return false
-	var to_player := player.global_position - global_position
-	var effective_range := CROUCH_DETECTION_RANGE if bool(player.get("is_crouching")) else DETECTION_RANGE
-	if absf(to_player.x) > effective_range or absf(to_player.y) > 125.0:
-		return false
-	if to_player.x * facing < 0.0:
-		return false
-
-	var origin := global_position + Vector2(0, -37)
-	var target := player.global_position + Vector2(0, -27 if not player.is_crouching else -18)
-	var query := PhysicsRayQueryParameters2D.create(origin, target)
-	query.collision_mask = 1
-	query.exclude = [get_rid()]
-	var hit := get_world_2d().direct_space_state.intersect_ray(query)
-	return not hit.is_empty() and hit.get("collider") == player
+	return perception.can_see_target(
+		self,
+		player,
+		facing,
+		DETECTION_RANGE,
+		125.0,
+		Vector2(0.0, -37.0),
+		Vector2(0.0, -27.0),
+		Vector2(0.0, -18.0),
+		1
+	)
 
 func _apply_gravity(delta: float) -> void:
 	if not is_on_floor():
