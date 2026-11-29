@@ -144,7 +144,7 @@ All player-usable world objects inherit `Interactable` and implement the same ty
 - `tests/smoke_test.gd` covers soft and hard landings, clamping, non-finite input, and Player integration.
 
 ## Cinematic player camera
-- `scripts/player_camera_rig.gd` owns camera activation, world limits, smoothed horizontal velocity look-ahead, vertical motion framing, and crouch-aware composition.
+- `scripts/player_camera_rig.gd` owns camera activation, world limits, smoothed horizontal velocity look-ahead, vertical motion framing, crouch-aware composition, impact-triggered shake, and snap controls.
 - `scripts/player.gd` creates and configures the camera rig rather than embedding camera tuning in player setup.
 - The camera reads actor motion but does not own or modify gameplay physics. `snap_to_target()` is available for future checkpoint/cutscene transitions.
 - `tests/smoke_test.gd` verifies camera script availability, active-camera state, and target ownership.
