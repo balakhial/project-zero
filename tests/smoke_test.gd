@@ -22,6 +22,22 @@ func _ready() -> void:
 	_watchdog()
 
 func _run() -> void:
+	var required_autoloads := {
+		"EventBus": "*res://scripts/event_bus.gd",
+		"SaveService": "*res://scripts/save_service.gd",
+		"GameManager": "*res://scripts/game_manager.gd"
+	}
+	for autoload_name in required_autoloads:
+		var setting_path := "autoload/" + autoload_name
+		_expect(ProjectSettings.has_setting(setting_path), "Autoload configuration must register %s in project.godot" % autoload_name)
+		_expect(
+			str(ProjectSettings.get_setting(setting_path, "")) == str(required_autoloads[autoload_name]),
+			"Autoload %s must resolve to its canonical script path" % autoload_name
+		)
+		_expect(
+			ResourceLoader.exists(str(required_autoloads[autoload_name]).trim_prefix("*")),
+			"Autoload %s script resource must exist" % autoload_name
+		)
 	_expect(CHAPTER_CATALOG_SCRIPT.has_chapter("chapter_01"), "Chapter catalog must register Chapter 01")
 	_expect(CHAPTER_CATALOG_SCRIPT.get_definition("chapter_01") == CHAPTER, "Catalog must return the Chapter 01 resource")
 	_expect(CHAPTER_CATALOG_SCRIPT.get_definition("missing_chapter") == null, "Catalog must reject unknown chapter IDs")
