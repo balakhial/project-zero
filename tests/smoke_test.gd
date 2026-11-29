@@ -33,6 +33,7 @@ func _run() -> void:
 	_expect(load("res://scripts/interactable.gd") != null, "Shared Interactable contract must be available")
 	_expect(load("res://scripts/objective_tracker.gd") != null, "Reusable ObjectiveTracker must be available")
 	_expect(load("res://scripts/chapter_lifecycle.gd") != null, "ChapterLifecycle service must be available")
+	_expect(load("res://scripts/perception_component.gd") != null, "Reusable PerceptionComponent script must be available")
 
 	var duplicate_objectives := CHAPTER.duplicate() as ChapterDefinition
 	var duplicate_objective_list: Array[ObjectiveDefinition] = CHAPTER.objectives.duplicate()
@@ -98,6 +99,9 @@ func _run() -> void:
 
 	_expect(camera_count == CHAPTER.security_camera_positions.size(), "All configured security cameras must be instantiated")
 	if is_instance_valid(guard):
+		var perception := guard.get_node_or_null("PerceptionComponent")
+		_expect(is_instance_valid(perception) and perception is PerceptionComponent, "StationGuard must own a reusable PerceptionComponent")
+		_expect(perception.has_method("can_see_target") and perception.has_method("can_hear_position"), "PerceptionComponent must expose vision and hearing contracts")
 		_expect(EventBus.security_alert.is_connected(Callable(guard, "on_security_alert")), "StationGuard must receive security-camera alerts through EventBus")
 		_expect(EventBus.noise_emitted.is_connected(Callable(guard, "_on_noise_emitted")), "StationGuard must receive hearing events through EventBus")
 	var audio_director := main.get_node_or_null("AudioDirector")
