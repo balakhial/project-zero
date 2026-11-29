@@ -161,7 +161,7 @@ func _run() -> void:
 	_expect(is_instance_valid(depth_layer) and depth_layer is Parallax2D, "Chapter must create its layered parallax station backdrop")
 	if is_instance_valid(depth_layer):
 		_expect(is_equal_approx(depth_layer.scroll_scale.x, 0.28), "Station backdrop must scroll at a slower parallax rate than gameplay")
-		_expect(is_equal_approx(depth_layer.repeat_size.x, CHAPTER.world_size.x), "Station backdrop must repeat across the chapter world width")
+		_expect(float(depth_layer.get("_world_width")) > CHAPTER.world_size.x, "Station backdrop must extend beyond camera bounds to prevent edge gaps")
 	var guard := builder.get_node_or_null("StationGuard")
 	var gate := builder.get_node_or_null("Gate")
 	var generator := builder.get_node_or_null("GeneratorPanel")
