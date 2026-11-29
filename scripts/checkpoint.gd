@@ -18,7 +18,7 @@ func _ready() -> void:
 
 	_build_visual()
 	body_entered.connect(_on_body_entered)
-	GameManager.checkpoint_changed.connect(_on_checkpoint_changed)
+	EventBus.checkpoint_changed.connect(_on_checkpoint_changed)
 	_sync_active_state()
 
 func _build_visual() -> void:
