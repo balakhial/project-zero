@@ -66,6 +66,7 @@ Pull the latest changes with `git pull origin main`. Keep commits small and desc
 - Buffered jump input and a short coyote-time window make platforming more forgiving.
 - The player can remain crouched beneath low ceilings; releasing crouch only restores the standing capsule when three upward clearance checks find enough room.
 - Space attempts the ledge-mantle move before a regular jump when appropriate.
+- Mantle detection now confirms a vertical ledge face as well as a walkable top surface; an interrupted mantle restores the player's collision shape.
 
 
 ## Low-clearance traversal test
