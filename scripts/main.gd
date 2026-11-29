@@ -171,9 +171,6 @@ func _on_run_state_changed(state: String) -> void:
 	if state != GameManager.STATE_PLAYING and get_tree().paused:
 		get_tree().paused = false
 		pause_overlay.visible = false
-	if is_instance_valid(level_builder):
-		level_builder.call("on_run_state_changed", state)
-
 	if state == GameManager.STATE_COMPLETED and not chapter_definition.next_chapter_id.is_empty():
 		_advance_to_next_chapter.call_deferred(chapter_definition.chapter_id, chapter_definition.next_chapter_id)
 
