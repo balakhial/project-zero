@@ -91,3 +91,10 @@ Then open the project in Godot and press F5. If Godot reports an error, provide 
 - `scripts/player_vertical_motion_model.gd` owns variable jump-height response, stronger falling gravity, and terminal fall-speed clamping.
 - `scripts/player.gd` composes both models while retaining CharacterBody2D collision, input, traversal, and floor-state orchestration.
 - `tests/smoke_test.gd` covers acceleration, braking, friction, air steering, jump release, fall gravity, terminal velocity, and player integration.
+
+
+## Player landing response model
+- `scripts/player_impact_model.gd` translates pre-collision downward velocity into a bounded recovery duration and body-compression magnitude.
+- `scripts/player.gd` captures impact velocity before `move_and_slide()` resolves the floor collision, then passes the evaluated response to `PlayerVisuals`.
+- `scripts/player_visuals.gd` applies the duration and compression to the procedural pose, keeping rendering independent from impact calculations.
+- Smoke tests cover soft/hard response ordering, zero-impact minimums, upper clamping, non-finite input, and Player component integration.
