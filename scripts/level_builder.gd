@@ -17,6 +17,7 @@ const CINEMATIC_DIRECTOR_SCRIPT = preload("res://scripts/cinematic_director.gd")
 const CINEMATIC_TRIGGER_SCRIPT = preload("res://scripts/cinematic_trigger.gd")
 const LIGHTING_DIRECTOR_SCRIPT = preload("res://scripts/lighting_director.gd")
 const OBJECTIVE_TRACKER_SCRIPT = preload("res://scripts/objective_tracker.gd")
+const STATION_DEPTH_LAYER_SCRIPT = preload("res://scripts/station_depth_layer.gd")
 
 var chapter_definition: ChapterDefinition
 var objective_tracker: CanvasLayer
@@ -49,9 +50,17 @@ func _make_objective_tracker() -> void:
 	add_child(objective_tracker)
 	objective_tracker.call("configure", chapter_definition.objectives, objective_gate)
 
+func _make_distant_background() -> void:
+	var depth_layer := Parallax2D.new()
+	depth_layer.name = "StationDepthLayer"
+	depth_layer.set_script(STATION_DEPTH_LAYER_SCRIPT)
+	add_child(depth_layer)
+	depth_layer.call("configure", chapter_definition.world_size.x, chapter_definition.floor_y - 100.0)
+
 func _make_world() -> void:
 	_rect(Vector2.ZERO, chapter_definition.world_size, Color(0.018, 0.029, 0.039))
 	_rect(Vector2(0, 90), Vector2(chapter_definition.world_size.x, 510), Color(0.035, 0.052, 0.061))
+	_make_distant_background()
 
 	for i in range(13):
 		var x := 35.0 + i * 210.0
