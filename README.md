@@ -60,3 +60,9 @@ Push the metal crate onto the floor pressure plate to open the security shutter.
 
 ## Collaboration
 Pull the latest changes with `git pull origin main`. Keep commits small and descriptive.
+
+
+## Traversal improvements
+- Buffered jump input and a short coyote-time window make platforming more forgiving.
+- The player can remain crouched beneath low ceilings; releasing crouch only restores the standing capsule when three upward clearance checks find enough room.
+- Space attempts the ledge-mantle move before a regular jump when appropriate.
