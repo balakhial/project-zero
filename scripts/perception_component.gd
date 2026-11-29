@@ -9,6 +9,7 @@ func can_see_target(
 	target: CharacterBody2D,
 	facing: float,
 	detection_range: float,
+	crouch_detection_range: float = -1.0,
 	vertical_range: float = 125.0,
 	observer_eye_offset: Vector2 = Vector2(0.0, -37.0),
 	target_standing_offset: Vector2 = Vector2(0.0, -27.0),
@@ -22,7 +23,7 @@ func can_see_target(
 
 	var to_target := target.global_position - observer.global_position
 	var crouching := bool(target.get("is_crouching"))
-	var effective_range := detection_range * 0.4 if crouching else detection_range
+	var effective_range := crouch_detection_range if crouching and crouch_detection_range >= 0.0 else detection_range
 	if absf(to_target.x) > effective_range or absf(to_target.y) > vertical_range:
 		return false
 	if to_target.x * facing < 0.0:
