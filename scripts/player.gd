@@ -71,6 +71,9 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	if _is_mantling:
+		if not GameManager.is_run_active() or cinematic_lock:
+			_cancel_mantle()
+			return
 		_process_mantle(delta)
 		return
 
@@ -148,6 +151,9 @@ func _try_start_mantle(direction: float) -> bool:
 	if ledge_height < 20.0 or ledge_height > 132.0:
 		return false
 
+	if not _has_ledge_face(ledge_position, facing):
+		return false
+
 	var target_position := Vector2(ledge_position.x - facing * 18.0, ledge_position.y - 2.0)
 	var clearance := PhysicsShapeQueryParameters2D.new()
 	clearance.shape = body_capsule
@@ -166,6 +172,26 @@ func _try_start_mantle(direction: float) -> bool:
 	velocity = Vector2.ZERO
 	body_collision.set_deferred("disabled", true)
 	return true
+
+func _has_ledge_face(ledge_position: Vector2, facing: float) -> bool:
+	var wall_y := ledge_position.y + 10.0
+	var ray_start := Vector2(global_position.x - facing * 3.0, wall_y)
+	var ray_end := Vector2(global_position.x + facing * 38.0, wall_y)
+	var query := PhysicsRayQueryParameters2D.create(ray_start, ray_end, collision_mask, [get_rid()])
+	query.collide_with_areas = false
+	var hit := get_world_2d().direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		return false
+	var wall_normal: Vector2 = hit["normal"]
+	return wall_normal.x * facing < -0.5
+
+func _cancel_mantle() -> void:
+	_is_mantling = false
+	_mantle_elapsed = 0.0
+	global_position = _mantle_start
+	velocity = Vector2.ZERO
+	if is_instance_valid(body_collision):
+		body_collision.set_deferred("disabled", false)
 
 func _process_mantle(delta: float) -> void:
 	_mantle_elapsed = minf(_mantle_elapsed + delta, _mantle_duration)
