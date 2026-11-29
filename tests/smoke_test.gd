@@ -50,7 +50,7 @@ func _run() -> void:
 	_expect(is_instance_valid(lifecycle), "Main scene must own a dedicated ChapterLifecycle service")
 	if is_instance_valid(lifecycle):
 		_expect(lifecycle.get("current_definition") == CHAPTER, "ChapterLifecycle must own the active chapter definition")
-		_expect(lifecycle.has_signal("chapter_loaded") and lifecycle.has_signal("chapter_load_failed"), "ChapterLifecycle must expose chapter lifecycle signals")
+		_expect(lifecycle.has_signal("chapter_loaded") and lifecycle.has_signal("chapter_unloaded") and lifecycle.has_signal("chapter_load_failed"), "ChapterLifecycle must expose chapter lifecycle signals")
 		_expect(lifecycle.has_method("load_chapter") and lifecycle.has_method("unload_current_chapter"), "ChapterLifecycle must expose load and unload operations")
 	var builder := lifecycle.get_node_or_null("LevelBuilder") if is_instance_valid(lifecycle) else null
 	_expect(is_instance_valid(builder), "Main scene must create LevelBuilder")
@@ -102,6 +102,11 @@ func _run() -> void:
 		_expect(EventBus.noise_emitted.is_connected(Callable(guard, "_on_noise_emitted")), "StationGuard must receive hearing events through EventBus")
 	var audio_director := main.get_node_or_null("AudioDirector")
 	_expect(is_instance_valid(audio_director) and EventBus.noise_emitted.is_connected(Callable(audio_director, "_on_noise_emitted")), "AudioDirector must receive world-noise events through EventBus")
+
+	await lifecycle.unload_current_chapter()
+	_expect(lifecycle.get("current_builder") == null and lifecycle.get("current_definition") == null, "Unloading a chapter must clear lifecycle ownership")
+	_expect(main.get("level_builder") == null and main.get("chapter_definition") == null, "Main must clear mirrored chapter references after unload")
+	_expect(lifecycle.get_child_count() == 0, "Unloading a chapter must dispose of its builder node")
 	_finish()
 
 func _has_property(target: Object, property_name: StringName) -> bool:
