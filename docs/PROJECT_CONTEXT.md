@@ -25,8 +25,14 @@ PROJECT ZERO is an original 2D cinematic puzzle-platformer prototype built with 
 - Security cameras publish alerts through EventBus and do not retain a guard reference. The guard and audio director subscribe to shared noise events; checkpoint visuals subscribe to checkpoint events.
 - LevelBuilder composes world entities and configures ObjectiveTracker; objective evaluation and HUD presentation are no longer implemented inside LevelBuilder.
 - SaveService owns versioned disk serialization and chapter-scoped progress loading; GameManager remains the in-memory source of truth and delegates persistence.
-- Main owns shared services and chapter transitions; GameManager owns run state. EventBus distributes typed events while GameManager remains the source of truth.
+- Main owns application-level input, pause UI, and shared services. ChapterLifecycle owns chapter validation, builder construction, teardown, and progression. GameManager owns run state; EventBus distributes typed events.
 - Interactable defines the shared typed interaction API inherited by player-usable world objects.
+
+## Chapter lifecycle service
+- `ChapterLifecycle` is a main-scene child with an always-processing lifecycle so transition timers are not coupled to chapter pause state.
+- It validates catalog references and ChapterDefinition before constructing a builder.
+- It owns the active ChapterDefinition and LevelBuilder, emits typed load/transition signals, and rejects replacing a live builder without unloading it first.
+- It tears down the old builder before loading the next chapter; Main mirrors the active references and retains only application UI/input responsibilities.
 
 ## Persistence service
 - SaveService owns `ConfigFile` disk I/O and schema version 3.
