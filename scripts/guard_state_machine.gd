@@ -17,13 +17,18 @@ const ALLOWED_TRANSITIONS := {
 
 var current_state := PATROL
 
-func transition_to(next_state: String) -> bool:
+func can_transition_to(next_state: String) -> bool:
 	if next_state == current_state:
 		return true
 	var allowed_states: Array = ALLOWED_TRANSITIONS.get(current_state, [])
-	if not allowed_states.has(next_state):
+	return allowed_states.has(next_state)
+
+func transition_to(next_state: String) -> bool:
+	if not can_transition_to(next_state):
 		push_warning("GuardStateMachine rejected transition: %s -> %s" % [current_state, next_state])
 		return false
+	if next_state == current_state:
+		return true
 	var previous_state := current_state
 	current_state = next_state
 	state_changed.emit(previous_state, current_state)
