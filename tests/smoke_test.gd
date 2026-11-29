@@ -24,9 +24,12 @@ func _run() -> void:
 		_expect(is_instance_valid(objective), "Every chapter objective resource must load")
 		if is_instance_valid(objective):
 			_expect(objective.validate_definition().is_empty(), "Every chapter objective must pass validation")
+	_expect(is_instance_valid(SaveService), "SaveService autoload must be registered")
+	_expect(SaveService.has_method("load_chapter_progress") and SaveService.has_method("save_chapter_progress"), "SaveService must expose chapter-scoped load and save contracts")
 	_expect(is_instance_valid(EventBus), "EventBus autoload must be registered")
 	_expect(EventBus.has_signal("noise_emitted") and EventBus.has_signal("security_alert"), "EventBus must expose shared gameplay event contracts")
 	_expect(EventBus.has_method("publish_noise") and EventBus.has_method("publish_security_alert"), "EventBus must expose validated publisher methods")
+	_expect(load("res://scripts/save_service.gd") != null, "Dedicated persistence service script must be available")
 	_expect(load("res://scripts/interactable.gd") != null, "Shared Interactable contract must be available")
 	_expect(load("res://scripts/objective_tracker.gd") != null, "Reusable ObjectiveTracker must be available")
 
