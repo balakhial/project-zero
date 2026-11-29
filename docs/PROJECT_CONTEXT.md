@@ -181,3 +181,11 @@ Then open the project in Godot and press F5. The user should report the complete
 - Shared main-scene services (audio director, pause layer, input bindings) remain alive across transitions; GameManager reloads chapter-scoped checkpoint and puzzle data when the chapter ID changes.
 - An empty next-chapter ID is an explicit end-of-build marker. Chapter 01 currently has no next chapter, so its existing completion behavior remains unchanged.
 - Integration smoke test checks valid and invalid next-chapter references.
+
+
+## Shared interaction contract — 2026-11-29
+- Added `Interactable` base class as the typed contract for world objects usable by the player.
+- Lever, hiding cabinet, generator panel, and auxiliary circuit breaker inherit the shared base.
+- Player discovery and invocation now use the contract rather than method-name duck typing.
+- Hiding cabinet validates that the interacting actor is a CharacterBody2D before attempting to hide it.
+- Smoke test checks that all registered interactables implement the common contract.
