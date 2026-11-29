@@ -9,14 +9,14 @@ var run_state_override := ""
 func configure(definitions: Array[ObjectiveDefinition], gate: Node) -> void:
 	objective_definitions = definitions.duplicate()
 	_build_hud()
-	if not GameManager.puzzle_flag_changed.is_connected(_on_puzzle_flag_changed):
-		GameManager.puzzle_flag_changed.connect(_on_puzzle_flag_changed)
-	if is_instance_valid(gate) and gate.has_signal("open_state_changed"):
-		var gate_callback := Callable(self, "_on_gate_state_changed")
-		if not gate.is_connected("open_state_changed", gate_callback):
-			gate.connect("open_state_changed", gate_callback)
-		if gate.get("is_open") != null:
-			set_external_state("open_shutter", bool(gate.get("is_open")))
+	if not EventBus.puzzle_flag_changed.is_connected(_on_puzzle_flag_changed):
+		EventBus.puzzle_flag_changed.connect(_on_puzzle_flag_changed)
+	if not EventBus.gate_state_changed.is_connected(_on_event_gate_state_changed):
+		EventBus.gate_state_changed.connect(_on_event_gate_state_changed)
+	if is_instance_valid(gate) and gate.get("is_open") != null:
+		set_external_state("open_shutter", bool(gate.get("is_open")))
+		if not gate.tree_exiting.is_connected(_on_gate_removed):
+			gate.tree_exiting.connect(_on_gate_removed)
 	_refresh()
 
 func on_run_state_changed(state: String) -> void:
@@ -46,8 +46,12 @@ func _is_completed(definition: ObjectiveDefinition) -> bool:
 		return bool(external_states.get(definition.objective_id, false))
 	return true
 
-func _on_gate_state_changed(is_open: bool) -> void:
-	set_external_state("open_shutter", is_open)
+func _on_event_gate_state_changed(gate_id: StringName, is_open: bool) -> void:
+	if gate_id == &"Gate":
+		set_external_state("open_shutter", is_open)
+
+func _on_gate_removed() -> void:
+	set_external_state("open_shutter", false)
 
 func _on_puzzle_flag_changed(_flag_id: String, _value: bool) -> void:
 	_refresh()
