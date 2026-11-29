@@ -34,8 +34,8 @@ func build(definition: ChapterDefinition) -> void:
 	_make_checkpoint()
 	_make_auxiliary_lever()
 	_make_generator_panel()
-	_make_power_lighting()
 	_make_enemy()
+	_make_power_lighting()
 	_make_exit()
 	_make_hide_spots()
 	_make_atmosphere()
@@ -174,6 +174,7 @@ func _make_generator_panel() -> void:
 
 func _make_power_lighting() -> void:
 	var generator := get_node_or_null("GeneratorPanel")
+	var guard := get_node_or_null("StationGuard")
 	var powered := GameManager.get_puzzle_flag("station_generator_powered", false)
 	var breaker := Node2D.new()
 	breaker.name = "AuxiliaryCircuitBreaker"
@@ -209,7 +210,7 @@ func _make_power_lighting() -> void:
 		camera.set_script(SECURITY_CAMERA_SCRIPT)
 		camera.position = camera_position
 		add_child(camera)
-		camera.call("configure", get_node_or_null("StationGuard"), bool(breaker.call("is_circuit_active")))
+		camera.call("configure", guard, bool(breaker.call("is_circuit_active")))
 		breaker.connect("circuit_changed", Callable(camera, "set_powered"))
 
 func _make_enemy() -> void:
