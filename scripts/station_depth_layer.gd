@@ -11,7 +11,7 @@ func configure(world_width: float, horizon_y: float) -> void:
 	_horizon_y = horizon_y
 	scroll_scale = Vector2(0.28, 0.0)
 	repeat_size = Vector2(_world_width, 0.0)
-	repeat_times = Vector2i(1, 0)
+	repeat_times = 3
 	queue_redraw()
 
 func _draw() -> void:
