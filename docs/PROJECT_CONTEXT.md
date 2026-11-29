@@ -102,10 +102,16 @@ Then open the project in Godot and press F5. If Godot reports an error, provide 
 
 ## Cinematic player camera rig
 - `scripts/player_camera_rig.gd` is a reusable Camera2D controller with smoothed velocity look-ahead, vertical framing, crouch-aware composition, impact-scaled shake, explicit snap control, and chapter camera limits.
+- `CinematicDirector.get_actor_camera()` resolves the player's actual `PlayerCameraRig` node; the environment reveal no longer searches for a stale `Camera2D` node name.
 - `scripts/player.gd` owns the camera node and supplies itself plus the active chapter bounds during configuration; the camera remains a presentation-only observer.
 - `snap_to_target()` provides an explicit snap operation for future respawn and cinematic transitions.
 - Smoke coverage checks the camera rig type, active camera state, and tracked actor reference.
 
+
+## Chapter 01 depth and camera composition
+- `scripts/station_depth_layer.gd` draws a deterministic industrial skyline behind the station's foreground architecture.
+- The layer uses a 0.28 horizontal parallax factor and 900 px of overscan on both sides to avoid exposing empty edges at chapter camera limits.
+- The headless smoke test validates the layer's type, parallax factor, and overscan width. It does not replace visual inspection on the target renderer.
 
 ## Player pose anticipation
 - `PlayerVisuals` estimates horizontal acceleration from successive velocity samples and converts it into a bounded, smoothed torso/head weight shift.
