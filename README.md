@@ -24,6 +24,7 @@ An original 2D cinematic puzzle-platformer prototype built with Godot 4.
 - Reusable cinematic director with chapter title cards, animated letterbox bars, and centralized failure/completion overlays
 - Chapter presentation is isolated from world assembly so future chapters can reuse the same cinematic layer
 - Subtle ambient dust particles
+- Central procedural spatial audio director creates subdued positional sounds for player footsteps and moving physics props from gameplay noise events
 
 ## Requirements
 - Godot 4.3 or newer (standard build, no .NET required)
@@ -72,3 +73,7 @@ Pull the latest changes with `git pull origin main`. Keep commits small and desc
 
 ## Low-clearance traversal test
 The opening stretch now contains a low overhead beam. Hold **C** (or **S / Down**) to crouch and pass beneath it; release crouch after clearing the beam to stand again. The beam is intentionally placed as a traversal tutorial for the crouch-clearance system.
+
+
+## Audio prototype
+The current audio layer synthesizes short, spatialized impact tones at runtime for footsteps and moving props. It uses no external audio assets yet; dedicated original ambience, footsteps, machinery, and guard sounds remain a later content pass.
