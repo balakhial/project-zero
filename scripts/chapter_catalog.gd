@@ -20,3 +20,15 @@ static func get_chapter_ids() -> Array[String]:
 
 static func has_chapter(target_chapter_id: String) -> bool:
 	return CHAPTERS.has(target_chapter_id)
+
+
+static func validate_next_chapter(definition: ChapterDefinition) -> String:
+	if definition == null:
+		return "Chapter definition is missing."
+	if definition.next_chapter_id.is_empty():
+		return ""
+	if not has_chapter(definition.next_chapter_id):
+		return "Next chapter '%s' is not registered in ChapterCatalog." % definition.next_chapter_id
+	if definition.next_chapter_id == definition.chapter_id:
+		return "A chapter cannot transition to itself."
+	return ""
