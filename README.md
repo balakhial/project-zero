@@ -106,3 +106,12 @@ GitHub Actions runs a validation workflow on pushes and pull requests targeting 
 ## Chapter integration smoke test
 
 The CI pipeline now instantiates the main scene and checks the live chapter object graph: player and guard groups, required puzzle devices, generator-to-breaker power propagation, and each configured security camera's guard reference and circuit state. The test runs headlessly with Godot 4.7.2. It validates initialization wiring, not visual presentation or moment-to-moment gameplay.
+
+
+## Multi-chapter architecture
+
+- `scripts/chapter_catalog.gd` is the central registry for available chapter resources.
+- Each `ChapterDefinition` selects its own builder script, so a chapter can use a distinct world composition without changing the main scene.
+- Chapter definitions validate their identity, bounds, spawn/exit positions, builder assignment, and next-chapter reference before world assembly.
+- `main.gd` resolves a chapter by ID through the catalog and instantiates the builder declared by that resource. Shared systems remain owned by the main scene or GameManager.
+- The integration smoke test checks catalog lookup, invalid IDs, definition validation, and the active chapter-to-builder wiring.
