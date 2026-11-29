@@ -125,3 +125,10 @@ Then open the project in Godot and press F5. If Godot reports an error, provide 
 - The sensor refreshes its candidate cache at a configurable interval (default 0.08 seconds) instead of scanning every physics frame; explicit interaction forces a fresh scan before dispatch.
 - `scripts/player.gd` retains player input and HUD presentation but delegates interaction discovery and execution to its child InteractionSensor.
 - The integration smoke test verifies sensor construction, empty-range behavior, configured range, nearest-target selection, prompt resolution, out-of-range rejection, and Player ownership. A deterministic test interactable lives under `tests/fixtures/`.
+
+
+## Chapter data validation hardening
+- `ChapterDefinition.validate_definition()` now validates that world, save, and camera bounds are finite/positive and that save/camera rectangles remain inside the playable world.
+- Spawn and exit positions, floor height, all configured gameplay object positions, hiding spots, lamps, and security cameras are checked against world bounds before a builder is instantiated.
+- Cinematic zoom, durations, trigger radius, one-shot flag, and reveal-noise settings are validated before chapter loading.
+- Smoke coverage includes invalid gameplay placement and camera bounds, in addition to the valid Chapter 01 resource.
