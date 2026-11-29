@@ -1,9 +1,10 @@
 extends Node2D
 
-const LEVEL_BUILDER_SCRIPT = preload("res://scripts/level_builder.gd")
-const CHAPTER_CONFIG = preload("res://resources/chapters/chapter_01.tres")
+const CHAPTER_CATALOG_SCRIPT = preload("res://scripts/chapter_catalog.gd")
+const DEFAULT_CHAPTER_ID := "chapter_01"
 const AUDIO_DIRECTOR_SCRIPT = preload("res://scripts/audio_director.gd")
 
+var chapter_definition: ChapterDefinition
 var level_builder: Node2D
 var pause_layer: CanvasLayer
 var pause_overlay: Control
@@ -11,15 +12,9 @@ var audio_director: Node
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	GameManager.configure_chapter(CHAPTER_CONFIG)
-	GameManager.reset_run()
 	_setup_input()
-	level_builder = Node2D.new()
-	level_builder.name = "LevelBuilder"
-	level_builder.process_mode = Node.PROCESS_MODE_PAUSABLE
-	level_builder.set_script(LEVEL_BUILDER_SCRIPT)
-	add_child(level_builder)
-	level_builder.call("build", CHAPTER_CONFIG)
+	if not _load_chapter(DEFAULT_CHAPTER_ID):
+		return
 	audio_director = Node.new()
 	audio_director.name = "AudioDirector"
 	audio_director.process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -27,6 +22,34 @@ func _ready() -> void:
 	add_child(audio_director)
 	_build_pause_menu()
 	GameManager.run_state_changed.connect(_on_run_state_changed)
+
+func _load_chapter(target_chapter_id: String) -> bool:
+	var definition: ChapterDefinition = CHAPTER_CATALOG_SCRIPT.get_definition(target_chapter_id)
+	if definition == null:
+		push_error("Unknown chapter ID: %s" % target_chapter_id)
+		return false
+
+	var validation_errors := definition.validate_definition()
+	if not validation_errors.is_empty():
+		for validation_error in validation_errors:
+			push_error("Invalid chapter '%s': %s" % [target_chapter_id, validation_error])
+		return false
+
+	chapter_definition = definition
+	GameManager.configure_chapter(chapter_definition)
+	GameManager.reset_run()
+
+	level_builder = Node2D.new()
+	level_builder.name = "LevelBuilder"
+	level_builder.process_mode = Node.PROCESS_MODE_PAUSABLE
+	level_builder.set_script(chapter_definition.builder_script)
+	add_child(level_builder)
+	if not level_builder.has_method("build"):
+		push_error("Chapter builder for '%s' must implement build(definition)." % target_chapter_id)
+		level_builder.queue_free()
+		return false
+	level_builder.call("build", chapter_definition)
+	return true
 
 func _setup_input() -> void:
 	_bind_key("move_left", KEY_A)
