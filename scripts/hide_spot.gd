@@ -1,4 +1,4 @@
-extends Node2D
+extends Interactable
 
 const INTERACTION_RANGE := 105.0
 
@@ -8,7 +8,6 @@ var cabinet_visual: Node2D
 func _ready() -> void:
 	name = "HideSpot"
 	add_to_group("hide_spot")
-	add_to_group("interactable")
 	_build_visual()
 
 func _build_visual() -> void:
@@ -53,16 +52,20 @@ func _build_visual() -> void:
 	label.add_theme_color_override("font_color", Color(0.36, 0.45, 0.42, 0.75))
 	cabinet_visual.add_child(label)
 
-func can_interact(candidate: CharacterBody2D) -> bool:
+func can_interact(actor: Node2D) -> bool:
+	if not actor is CharacterBody2D:
+		return false
+	var candidate := actor as CharacterBody2D
 	if is_instance_valid(occupant) and occupant != candidate:
 		return false
 	return candidate.global_position.distance_to(global_position + Vector2(0, -20)) <= INTERACTION_RANGE
 
-func get_interaction_prompt(_candidate: CharacterBody2D) -> String:
+func get_interaction_prompt(_actor: Node2D) -> String:
 	return "E  /  HIDE IN CABINET"
 
-func interact(candidate: CharacterBody2D) -> void:
-	try_hide(candidate)
+func interact(actor: Node2D) -> void:
+	if actor is CharacterBody2D:
+		try_hide(actor as CharacterBody2D)
 
 func try_hide(candidate: CharacterBody2D) -> bool:
 	if is_instance_valid(occupant):
