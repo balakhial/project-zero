@@ -45,6 +45,7 @@ func set_open(value: bool, source: StringName = &"default") -> void:
 		return
 	is_open = requested_open
 	open_state_changed.emit(is_open)
+	EventBus.publish_gate_state(StringName(name), is_open)
 	if animation and animation.is_running():
 		animation.kill()
 
