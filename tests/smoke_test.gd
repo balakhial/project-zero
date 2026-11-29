@@ -4,6 +4,7 @@ const MAIN_SCENE: PackedScene = preload("res://scenes/main.tscn")
 const CHAPTER: ChapterDefinition = preload("res://resources/chapters/chapter_01.tres")
 const CHAPTER_CATALOG_SCRIPT = preload("res://scripts/chapter_catalog.gd")
 const GUARD_STATE_MACHINE_SCRIPT = preload("res://scripts/guard_state_machine.gd")
+const GUARD_MOVEMENT_COMPONENT_SCRIPT = preload("res://scripts/guard_movement_component.gd")
 
 var _failed := false
 
@@ -36,6 +37,7 @@ func _run() -> void:
 	_expect(load("res://scripts/chapter_lifecycle.gd") != null, "ChapterLifecycle service must be available")
 	_expect(load("res://scripts/perception_component.gd") != null, "Reusable PerceptionComponent script must be available")
 	_expect(load("res://scripts/guard_state_machine.gd") != null, "Reusable GuardStateMachine script must be available")
+	_expect(load("res://scripts/guard_movement_component.gd") != null, "Reusable GuardMovementComponent script must be available")
 	var state_machine := GUARD_STATE_MACHINE_SCRIPT.new() as GuardStateMachine
 	_expect(state_machine.current_state == GuardStateMachine.PATROL, "GuardStateMachine must initialize in patrol state")
 	_expect(state_machine.transition_to(GuardStateMachine.INVESTIGATE), "GuardStateMachine must allow patrol-to-investigate")
@@ -43,6 +45,30 @@ func _run() -> void:
 	_expect(not state_machine.transition_to(GuardStateMachine.INVESTIGATE), "GuardStateMachine must reject chase-to-investigate")
 	_expect(state_machine.current_state == GuardStateMachine.CHASE, "Rejected transitions must preserve the current guard state")
 	_expect(state_machine.transition_to(GuardStateMachine.PATROL), "GuardStateMachine must allow chase-to-patrol")
+	var movement_test_actor := CharacterBody2D.new()
+	var movement_test := GUARD_MOVEMENT_COMPONENT_SCRIPT.new() as GuardMovementComponent
+	movement_test.configure(movement_test_actor, 100.0, 200.0, -1.0)
+	movement_test_actor.global_position = Vector2(150.0, 0.0)
+	movement_test.patrol(72.0)
+	_expect(is_equal_approx(movement_test_actor.velocity.x, -72.0), "Guard movement must apply patrol speed in its facing direction")
+	movement_test_actor.global_position.x = 99.0
+	movement_test.patrol(72.0)
+	_expect(movement_test.facing == 1.0, "Guard movement must turn at the left patrol boundary")
+	_expect(movement_test.move_toward_x(180.0, 95.0, 18.0) == false, "Guard movement must continue toward a distant investigation point")
+	_expect(is_equal_approx(movement_test_actor.velocity.x, 95.0), "Investigation movement must apply its configured speed")
+	_expect(movement_test.move_toward_x(105.0, 95.0, 18.0), "Guard movement must report arrival inside its stop radius")
+	var movement_test_target := Node2D.new()
+	movement_test_target.position = Vector2(250.0, 0.0)
+	_expect(movement_test.chase_target(movement_test_target, 178.0), "Guard movement must accept a valid chase target")
+	_expect(is_equal_approx(movement_test_actor.velocity.x, 178.0), "Chase movement must apply its configured speed")
+	movement_test_actor.velocity.y = 10.0
+	movement_test.apply_gravity(0.5, 980.0)
+	_expect(is_equal_approx(movement_test_actor.velocity.y, 500.0), "Guard movement must integrate gravity for airborne actors")
+	movement_test.stop_horizontal()
+	_expect(is_zero_approx(movement_test_actor.velocity.x), "Guard movement must expose a horizontal stop operation")
+	movement_test.free()
+	movement_test_actor.free()
+	movement_test_target.free()
 
 	var duplicate_objectives := CHAPTER.duplicate() as ChapterDefinition
 	var duplicate_objective_list: Array[ObjectiveDefinition] = CHAPTER.objectives.duplicate()
@@ -108,6 +134,9 @@ func _run() -> void:
 
 	_expect(camera_count == CHAPTER.security_camera_positions.size(), "All configured security cameras must be instantiated")
 	if is_instance_valid(guard):
+		var guard_movement := guard.get_node_or_null("GuardMovementComponent")
+		_expect(is_instance_valid(guard_movement) and guard_movement is GuardMovementComponent, "StationGuard must own a reusable GuardMovementComponent")
+		_expect(guard.get("movement") == guard_movement, "StationGuard must delegate locomotion to its GuardMovementComponent")
 		var guard_machine := guard.get_node_or_null("GuardStateMachine")
 		_expect(is_instance_valid(guard_machine) and guard_machine is GuardStateMachine, "StationGuard must own a reusable GuardStateMachine")
 		_expect(guard.get("state_machine") == guard_machine, "StationGuard must delegate state ownership to its GuardStateMachine")
