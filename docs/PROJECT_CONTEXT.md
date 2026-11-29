@@ -137,3 +137,11 @@ Then open the project in Godot and press F5. The user should report the complete
 - The red alarm glow only pulses while the auxiliary circuit is active.
 - Initial state is read from the devices at setup, so persisted generator/circuit puzzle flags are reflected without waiting for another interaction.
 - This keeps the lighting system decoupled from puzzle implementation: it observes public signals and does not mutate power devices.
+
+
+## Live objective tracker — 2026-11-29
+- `Gate` now emits `open_state_changed(is_open)` only when its aggregate open state actually changes.
+- `LevelBuilder` subscribes to `GameManager.puzzle_flag_changed` and the gate state signal, then refreshes the chapter HUD.
+- HUD reports generator online/offline, auxiliary circuit active/inactive (including the main-power dependency), and security shutter open/closed.
+- Initial HUD state is refreshed after the chapter has been assembled, so save data is reflected immediately.
+- This is a read-only presentation layer; it does not change puzzle rules or gate access conditions.
