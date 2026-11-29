@@ -121,6 +121,14 @@ func _run() -> void:
 	_expect(impact_model.evaluate_landing(INF).x > 0.0, "Non-finite landing input must safely resolve to a bounded response")
 	impact_model.free()
 
+	var visuals_test := Node2D.new()
+	visuals_test.set_script(load("res://scripts/player_visuals.gd"))
+	visuals_test.call("update_pose", 1.0 / 60.0, 120.0, 0.0, true, false, false, false)
+	_expect(float(visuals_test.get("_motion_lean")) > 0.0, "Player pose must anticipate forward acceleration")
+	visuals_test.call("update_pose", 1.0 / 60.0, 0.0, 0.0, true, false, false, false)
+	_expect(float(visuals_test.get("_motion_lean")) < 0.0, "Player pose must counter-lean when braking to a stop")
+	visuals_test.free()
+
 	var duplicate_objectives := CHAPTER.duplicate() as ChapterDefinition
 	var duplicate_objective_list: Array[ObjectiveDefinition] = CHAPTER.objectives.duplicate()
 	duplicate_objective_list.append(CHAPTER.objectives[0])
