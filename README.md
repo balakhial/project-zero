@@ -58,7 +58,8 @@ Push the metal crate onto the floor pressure plate to open the security shutter.
 - `scripts/chapter_definition.gd` — exported chapter metadata, objective list, and world configuration
 - `scripts/objective_definition.gd` — reusable objective data and validation
 - `scripts/objective_tracker.gd` — independent objective HUD and completion-state evaluation
-- `scripts/main.gd` — chapter loading and shared service lifetime
+- `scripts/main.gd` — application input, pause UI, and shared service lifetime
+- `scripts/chapter_lifecycle.gd` — chapter validation, construction, teardown, and automatic transitions
 - `scripts/level_builder.gd` — chapter world composition
 - `scripts/event_bus.gd` — typed publish/subscribe contracts for run state, noise, checkpoints, puzzle flags, gate state, and security alerts
 - `scripts/save_service.gd` — versioned ConfigFile serialization, legacy-save migration, bounds validation, and chapter-scoped progress
