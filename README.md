@@ -92,3 +92,7 @@ The first four overhead pools follow main generator power; the remaining four an
 
 ### Live objective status
 The chapter HUD now reads the persisted generator and auxiliary-circuit flags and listens for puzzle and gate state changes. It reports the live generator, auxiliary circuit, and security shutter states instead of leaving the initial objective text unchanged. The shutter exposes a small state signal so UI and future systems can observe it without polling or reaching into its animation internals.
+
+
+### Security-camera initialization
+Security cameras are now created after the station guard, so each camera receives the live guard reference during setup instead of relying on its later fallback lookup. Their power state remains driven by the auxiliary circuit.
