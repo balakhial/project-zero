@@ -39,7 +39,11 @@ func configure_chapter(definition: Resource) -> void:
 		var progress := SaveService.load_chapter_progress(chapter_id, default_spawn_position, world_limits)
 		checkpoint_position = progress["checkpoint_position"]
 		puzzle_flags = progress["puzzle_flags"]
-		completed_chapters = progress["completed_chapters"]
+		completed_chapters.clear()
+		var saved_completed: Variant = progress.get("completed_chapters", [])
+		if saved_completed is Array:
+			for completed_id in saved_completed:
+				completed_chapters.append(str(completed_id))
 		_configured_chapter_id = chapter_id
 
 func reset_run() -> void:
