@@ -73,7 +73,7 @@ Chapter 01 currently declares three resources:
 The tracker initializes from current saved puzzle flags and the gate's current state, so persisted progress is reflected when the chapter loads.
 
 ## Validation limits
-The headless CI test checks resource loading, chapter validation, objective registration, the objective tracker's initialization, guard state-machine transition rules, guard movement behavior, alert presentation integration, and core chapter object wiring. It does not validate the Windows renderer, audio output, visual quality, player input feel, collision tuning, or full gameplay. These still require manual testing in Godot 4.7.2 on the user's machine.
+The headless CI test checks resource loading, chapter validation, objective registration, the objective tracker's initialization, guard state-machine transition rules, guard movement behavior, alert presentation integration, player locomotion response, and core chapter object wiring. It does not validate the Windows renderer, audio output, visual quality, player input feel, collision tuning, or full gameplay. These still require manual testing in Godot 4.7.2 on the user's machine.
 
 ## Collaboration and safe Git workflow
 The user works locally on Windows and expects changes to be committed to GitHub. Fetch current files and SHAs before every edit, use tabs for GDScript indentation, verify changed files after committing, and report actual commit SHAs. Never use destructive Git operations or overwrite local changes.
