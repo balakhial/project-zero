@@ -1,18 +1,25 @@
 extends Node2D
 
-const CHAPTER_CATALOG_SCRIPT = preload("res://scripts/chapter_catalog.gd")
 const DEFAULT_CHAPTER_ID := "chapter_01"
 const AUDIO_DIRECTOR_SCRIPT = preload("res://scripts/audio_director.gd")
+const CHAPTER_LIFECYCLE_SCRIPT = preload("res://scripts/chapter_lifecycle.gd")
 
 var chapter_definition: ChapterDefinition
 var level_builder: Node2D
 var pause_layer: CanvasLayer
 var pause_overlay: Control
 var audio_director: Node
+var chapter_lifecycle: Node
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_setup_input()
+	chapter_lifecycle = Node.new()
+	chapter_lifecycle.name = "ChapterLifecycle"
+	chapter_lifecycle.process_mode = Node.PROCESS_MODE_ALWAYS
+	chapter_lifecycle.set_script(CHAPTER_LIFECYCLE_SCRIPT)
+	add_child(chapter_lifecycle)
+	chapter_lifecycle.chapter_loaded.connect(_on_chapter_loaded)
 	if not _load_chapter(DEFAULT_CHAPTER_ID):
 		return
 	audio_director = Node.new()
@@ -24,35 +31,14 @@ func _ready() -> void:
 	EventBus.run_state_changed.connect(_on_run_state_changed)
 
 func _load_chapter(target_chapter_id: String) -> bool:
-	var definition: ChapterDefinition = CHAPTER_CATALOG_SCRIPT.get_definition(target_chapter_id)
-	if definition == null:
-		push_error("Unknown chapter ID: %s" % target_chapter_id)
+	if not is_instance_valid(chapter_lifecycle):
+		push_error("ChapterLifecycle is not initialized.")
 		return false
+	return bool(chapter_lifecycle.call("load_chapter", target_chapter_id))
 
-	var validation_errors := definition.validate_definition()
-	var next_chapter_error := CHAPTER_CATALOG_SCRIPT.validate_next_chapter(definition)
-	if not next_chapter_error.is_empty():
-		validation_errors.append(next_chapter_error)
-	if not validation_errors.is_empty():
-		for validation_error in validation_errors:
-			push_error("Invalid chapter '%s': %s" % [target_chapter_id, validation_error])
-		return false
-
+func _on_chapter_loaded(definition: ChapterDefinition, builder: Node2D) -> void:
 	chapter_definition = definition
-	GameManager.configure_chapter(chapter_definition)
-	GameManager.reset_run()
-
-	level_builder = Node2D.new()
-	level_builder.name = "LevelBuilder"
-	level_builder.process_mode = Node.PROCESS_MODE_PAUSABLE
-	level_builder.set_script(chapter_definition.builder_script)
-	add_child(level_builder)
-	if not level_builder.has_method("build"):
-		push_error("Chapter builder for '%s' must implement build(definition)." % target_chapter_id)
-		level_builder.queue_free()
-		return false
-	level_builder.call("build", chapter_definition)
-	return true
+	level_builder = builder
 
 func _setup_input() -> void:
 	_bind_key("move_left", KEY_A)
@@ -171,22 +157,4 @@ func _on_run_state_changed(state: String) -> void:
 	if state != GameManager.STATE_PLAYING and get_tree().paused:
 		get_tree().paused = false
 		pause_overlay.visible = false
-	if state == GameManager.STATE_COMPLETED and not chapter_definition.next_chapter_id.is_empty():
-		_advance_to_next_chapter.call_deferred(chapter_definition.chapter_id, chapter_definition.next_chapter_id)
-
-func _advance_to_next_chapter(completed_chapter_id: String, next_chapter_id: String) -> void:
-	await get_tree().create_timer(1.8).timeout
-	if GameManager.state != GameManager.STATE_COMPLETED:
-		return
-	if chapter_definition == null or chapter_definition.chapter_id != completed_chapter_id:
-		return
-	if not CHAPTER_CATALOG_SCRIPT.has_chapter(next_chapter_id):
-		push_error("Cannot advance: next chapter '%s' is not registered." % next_chapter_id)
-		return
-
-	get_tree().paused = false
-	if is_instance_valid(level_builder):
-		level_builder.queue_free()
-		await get_tree().process_frame
-	level_builder = null
-	_load_chapter(next_chapter_id)
+ 
