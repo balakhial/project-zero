@@ -20,12 +20,15 @@ const LIGHTING_DIRECTOR_SCRIPT = preload("res://scripts/lighting_director.gd")
 var chapter_definition: ChapterDefinition
 var objective_label: Label
 var cinematic_director: Node
+var objective_gate: Node2D
 
 func build(definition: ChapterDefinition) -> void:
 	if definition == null:
 		push_error("LevelBuilder cannot build a chapter without a definition.")
 		return
 	chapter_definition = definition
+	if not GameManager.puzzle_flag_changed.is_connected(_on_puzzle_flag_changed):
+		GameManager.puzzle_flag_changed.connect(_on_puzzle_flag_changed)
 	_make_world()
 	_make_puzzle()
 	_make_checkpoint()
@@ -38,6 +41,7 @@ func build(definition: ChapterDefinition) -> void:
 	_make_atmosphere()
 	_make_cinematic_director()
 	_make_cinematic_trigger()
+	_refresh_objective()
 
 func on_run_state_changed(state: String) -> void:
 	if not is_instance_valid(objective_label):
@@ -49,6 +53,25 @@ func on_run_state_changed(state: String) -> void:
 		GameManager.STATE_COMPLETED:
 			objective_label.text = GameManager.chapter_title + " COMPLETE  /  YOU ESCAPED"
 			objective_label.add_theme_color_override("font_color", Color(0.45, 0.78, 0.62))
+
+
+func _on_puzzle_flag_changed(_flag_id: String, _value: bool) -> void:
+	_refresh_objective()
+
+func _on_gate_state_changed(_is_open: bool) -> void:
+	_refresh_objective()
+
+func _refresh_objective() -> void:
+	if not is_instance_valid(objective_label):
+		return
+	var generator_online := GameManager.get_puzzle_flag("station_generator_powered", false)
+	var auxiliary_enabled := GameManager.get_puzzle_flag("station_auxiliary_circuit_enabled", false) and generator_online
+	var shutter_open := is_instance_valid(objective_gate) and bool(objective_gate.get("is_open"))
+	var generator_text := "ONLINE" if generator_online else "OFFLINE"
+	var auxiliary_text := "ACTIVE" if auxiliary_enabled else "INACTIVE"
+	var shutter_text := "OPEN" if shutter_open else "CLOSED"
+	objective_label.text = "STATION SYSTEMS  /  LIVE STATUS\nGENERATOR  %s     AUX CIRCUIT  %s\nSECURITY SHUTTER  %s" % [generator_text, auxiliary_text, shutter_text]
+	objective_label.add_theme_color_override("font_color", Color(0.52, 0.76, 0.62) if generator_online and auxiliary_enabled and shutter_open else Color(0.65, 0.70, 0.67))
 
 func _make_world() -> void:
 	_rect(Vector2.ZERO, chapter_definition.world_size, Color(0.018, 0.029, 0.039))
@@ -109,6 +132,8 @@ func _make_puzzle() -> void:
 	gate.set_script(GATE_SCRIPT)
 	gate.position = chapter_definition.gate_position
 	add_child(gate)
+	objective_gate = gate
+	gate.connect("open_state_changed", Callable(self, "_on_gate_state_changed"))
 
 	var plate := Area2D.new()
 	plate.set_script(PLATE_SCRIPT)
