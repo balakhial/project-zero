@@ -9,6 +9,7 @@ const GUARD_ALERT_PRESENTER_SCRIPT = preload("res://scripts/guard_alert_presente
 const PLAYER_MOTION_MODEL_SCRIPT = preload("res://scripts/player_motion_model.gd")
 const PLAYER_VERTICAL_MOTION_MODEL_SCRIPT = preload("res://scripts/player_vertical_motion_model.gd")
 const PLAYER_IMPACT_MODEL_SCRIPT = preload("res://scripts/player_impact_model.gd")
+const PLAYER_CAMERA_RIG_SCRIPT = preload("res://scripts/player_camera_rig.gd")
 
 var _failed := false
 
@@ -46,6 +47,7 @@ func _run() -> void:
 	_expect(load("res://scripts/player_motion_model.gd") != null, "Reusable PlayerMotionModel script must be available")
 	_expect(load("res://scripts/player_vertical_motion_model.gd") != null, "Reusable PlayerVerticalMotionModel script must be available")
 	_expect(load("res://scripts/player_impact_model.gd") != null, "Reusable PlayerImpactModel script must be available")
+	_expect(load("res://scripts/player_camera_rig.gd") != null, "Reusable PlayerCameraRig script must be available")
 	var state_machine := GUARD_STATE_MACHINE_SCRIPT.new() as GuardStateMachine
 	_expect(state_machine.current_state == GuardStateMachine.PATROL, "GuardStateMachine must initialize in patrol state")
 	_expect(state_machine.transition_to(GuardStateMachine.INVESTIGATE), "GuardStateMachine must allow patrol-to-investigate")
@@ -154,6 +156,11 @@ func _run() -> void:
 		_expect(player.get("motion_model") is PlayerMotionModel, "Player must delegate horizontal locomotion to PlayerMotionModel")
 		_expect(player.get("vertical_motion_model") is PlayerVerticalMotionModel, "Player must delegate jump and fall response to PlayerVerticalMotionModel")
 		_expect(player.get("impact_model") is PlayerImpactModel, "Player must delegate landing response to PlayerImpactModel")
+		var camera_rig := player.get_node_or_null("PlayerCameraRig")
+		_expect(is_instance_valid(camera_rig) and camera_rig is PlayerCameraRig, "Player must own a dedicated PlayerCameraRig")
+		if is_instance_valid(camera_rig):
+			_expect(camera_rig.current, "PlayerCameraRig must become the active gameplay camera")
+			_expect(camera_rig.get("target_actor") == player, "PlayerCameraRig must track its configured actor")
 	_expect(is_instance_valid(guard), "Chapter must create the named StationGuard")
 	_expect(is_instance_valid(guard) and guard.is_in_group("security_guard"), "StationGuard must join the security_guard group")
 	_expect(is_instance_valid(gate), "Chapter must create the security gate")
