@@ -8,10 +8,9 @@ const CATCH_DISTANCE := 34.0
 const GRAVITY := 980.0
 const PERCEPTION_COMPONENT_SCRIPT = preload("res://scripts/perception_component.gd")
 const GUARD_STATE_MACHINE_SCRIPT = preload("res://scripts/guard_state_machine.gd")
+const GUARD_MOVEMENT_COMPONENT_SCRIPT = preload("res://scripts/guard_movement_component.gd")
 
-var patrol_left := 1510.0
-var patrol_right := 1940.0
-var facing := -1.0
+var movement: GuardMovementComponent
 var player: CharacterBody2D
 var perception: PerceptionComponent
 var state_machine: GuardStateMachine
@@ -28,6 +27,10 @@ func _ready() -> void:
 	collision_layer = 2
 	collision_mask = 1
 	player = get_tree().get_first_node_in_group("player") as CharacterBody2D
+	movement = GUARD_MOVEMENT_COMPONENT_SCRIPT.new() as GuardMovementComponent
+	movement.name = "GuardMovementComponent"
+	add_child(movement)
+	movement.configure(self, 1510.0, 1940.0, -1.0)
 	state_machine = GUARD_STATE_MACHINE_SCRIPT.new() as GuardStateMachine
 	state_machine.name = "GuardStateMachine"
 	add_child(state_machine)
@@ -120,7 +123,7 @@ func _physics_process(delta: float) -> void:
 		state_machine.transition_to(GuardStateMachine.PATROL)
 		alert_label.visible = false
 		sight_line.default_color = Color(0.75, 0.18, 0.12, 0.24)
-		velocity.x = 0.0
+		movement.stop_horizontal()
 
 	if state_machine.current_state == GuardStateMachine.PATROL:
 		_patrol()
@@ -141,7 +144,7 @@ func _physics_process(delta: float) -> void:
 			state_machine.transition_to(GuardStateMachine.PATROL)
 			alert_label.visible = false
 			sight_line.default_color = Color(0.75, 0.18, 0.12, 0.24)
-			velocity.x = 0.0
+			movement.stop_horizontal()
 		else:
 			_chase_player()
 
@@ -180,31 +183,19 @@ func _on_noise_emitted(noise_position: Vector2, loudness: float) -> void:
 
 func _investigate(delta: float) -> void:
 	investigation_time -= delta
-	var dx := investigation_target.x - global_position.x
-	if absf(dx) <= 18.0 or investigation_time <= 0.0:
+	if investigation_time <= 0.0 or movement.move_toward_x(investigation_target.x, 95.0, 18.0):
 		state_machine.transition_to(GuardStateMachine.PATROL)
 		alert_label.visible = false
 		sight_line.default_color = Color(0.75, 0.18, 0.12, 0.24)
-		velocity.x = 0.0
+		movement.stop_horizontal()
 		return
-	facing = signf(dx)
-	velocity.x = facing * 95.0
 
 func _patrol() -> void:
-	velocity.x = facing * PATROL_SPEED
-	if global_position.x <= patrol_left:
-		facing = 1.0
-	elif global_position.x >= patrol_right:
-		facing = -1.0
+	movement.patrol(PATROL_SPEED)
 
 func _chase_player() -> void:
-	if not is_instance_valid(player):
+	if not movement.chase_target(player, CHASE_SPEED, 5.0):
 		state_machine.transition_to(GuardStateMachine.PATROL)
-		return
-	var dx := player.global_position.x - global_position.x
-	if absf(dx) > 5.0:
-		facing = signf(dx)
-	velocity.x = facing * CHASE_SPEED
 
 func _can_see_player() -> bool:
 	if not is_instance_valid(perception) or not is_instance_valid(player):
@@ -212,7 +203,7 @@ func _can_see_player() -> bool:
 	return perception.can_see_target(
 		self,
 		player,
-		facing,
+		movement.facing,
 		DETECTION_RANGE,
 		CROUCH_DETECTION_RANGE,
 		125.0,
@@ -223,13 +214,10 @@ func _can_see_player() -> bool:
 	)
 
 func _apply_gravity(delta: float) -> void:
-	if not is_on_floor():
-		velocity.y += GRAVITY * delta
-	elif velocity.y > 0.0:
-		velocity.y = 0.0
+	movement.apply_gravity(delta, GRAVITY)
 
 func _update_facing_visual() -> void:
-	visual.scale.x = facing
+	visual.scale.x = movement.facing
 	sight_line.points = PackedVector2Array([
 		Vector2(0, -36),
 		Vector2(DETECTION_RANGE, -36)
