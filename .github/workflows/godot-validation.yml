@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   project-validation:
-    name: Import, parse, and startup smoke test
+    name: Import, parse, and integration smoke test
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -33,5 +33,5 @@ jobs:
       - name: Import project and parse scripts
         run: godot --headless --editor --path . --quit
 
-      - name: Run headless startup smoke test
-        run: godot --headless --path . --quit-after 120
+      - name: Run chapter integration smoke test
+        run: godot --headless --path . --script res://tests/smoke_test.gd
