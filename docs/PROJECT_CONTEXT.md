@@ -84,3 +84,10 @@ cd "E:\Game Development\ProjectZero_Godot_Prototype"
 git pull origin main
 ```
 Then open the project in Godot and press F5. If Godot reports an error, provide the complete error text so it can be fixed before adding more systems.
+
+
+## Player movement physics models
+- `scripts/player_motion_model.gd` owns horizontal acceleration, grounded braking/friction, and reduced airborne steering.
+- `scripts/player_vertical_motion_model.gd` owns variable jump-height response, stronger falling gravity, and terminal fall-speed clamping.
+- `scripts/player.gd` composes both models while retaining CharacterBody2D collision, input, traversal, and floor-state orchestration.
+- `tests/smoke_test.gd` covers acceleration, braking, friction, air steering, jump release, fall gravity, terminal velocity, and player integration.
