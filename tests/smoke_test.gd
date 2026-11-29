@@ -14,6 +14,10 @@ func _run() -> void:
 	_expect(CHAPTER_CATALOG_SCRIPT.get_definition("chapter_01") == CHAPTER, "Catalog must return the Chapter 01 resource")
 	_expect(CHAPTER_CATALOG_SCRIPT.get_definition("missing_chapter") == null, "Catalog must reject unknown chapter IDs")
 	_expect(CHAPTER.validate_definition().is_empty(), "Chapter 01 definition must pass validation")
+	_expect(CHAPTER_CATALOG_SCRIPT.validate_next_chapter(CHAPTER).is_empty(), "Chapter 01 must have a valid next-chapter reference")
+	var invalid_next := CHAPTER.duplicate() as ChapterDefinition
+	invalid_next.next_chapter_id = "missing_chapter"
+	_expect(not CHAPTER_CATALOG_SCRIPT.validate_next_chapter(invalid_next).is_empty(), "Catalog must reject unregistered next chapters")
 	_expect(CHAPTER.builder_script != null, "Chapter 01 must declare its builder script")
 
 	var main := MAIN_SCENE.instantiate()
