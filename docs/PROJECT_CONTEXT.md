@@ -78,12 +78,14 @@ The headless CI test checks resource loading, chapter validation, objective regi
 ## Collaboration and safe Git workflow
 The user works locally on Windows and expects changes to be committed to GitHub. Fetch current files and SHAs before every edit, use tabs for GDScript indentation, verify changed files after committing, and report actual commit SHAs. Never use destructive Git operations or overwrite local changes.
 
-Pull updates with:
+Pull updates only from a clean or intentionally preserved working tree:
 ```powershell
 cd "E:\Game Development\ProjectZero_Godot_Prototype"
-git pull origin main
+git status --short
+git pull --ff-only origin main
+git status --short
 ```
-Then open the project in Godot and press F5. If Godot reports an error, provide the complete error text so it can be fixed before adding more systems.
+If `git status --short` reports local modifications, preserve or commit them before pulling; do not discard them to force synchronization. The fast-forward-only pull prevents Git from silently creating a merge commit when local and remote histories have diverged. Then open the project in Godot and press F5. If Godot reports an error, provide the complete error text so it can be fixed before adding more systems.
 
 
 ## Player movement physics models
