@@ -12,6 +12,7 @@ An original 2D cinematic puzzle-platformer prototype built with Godot 4.
 - Patrol guard with directional vision, line-of-sight checks, chase behavior, and caught/retry loop
 - Reusable PerceptionComponent separates line-of-sight vision and distance-based hearing queries from guard AI decisions
 - GuardStateMachine owns patrol, investigation, and chase state transitions and rejects invalid transitions
+- GuardMovementComponent encapsulates patrol bounds, investigation steering, chase velocity, facing, and gravity while leaving collision resolution on CharacterBody2D
 - Crouching reduces the guard's detection range and footstep noise
 - Running footsteps and a moving crate emit noise that can attract the guard
 - The guard investigates sounds before returning to patrol if it finds nothing
@@ -69,6 +70,7 @@ Push the metal crate onto the floor pressure plate to open the security shutter.
 - `scripts/player.gd` — player movement, crouch, pushing, procedural animation, and generic interaction discovery
 - `scripts/enemy.gd` — guard movement, patrol/investigation/chase behavior, and capture execution
 - `scripts/guard_state_machine.gd` — validated guard AI states and legal transition rules
+- `scripts/guard_movement_component.gd` — reusable guard locomotion, patrol boundaries, steering, and gravity
 - `scripts/perception_component.gd` — reusable line-of-sight vision and distance-based hearing queries for actors
 - `scripts/chapter_exit.gd` — chapter completion trigger
 - `scripts/checkpoint.gd` — reusable checkpoint trigger and activation visuals
@@ -121,7 +123,7 @@ GitHub Actions installs Godot 4.7.2, imports the project and parses resources in
 - Chapter unload emits a lifecycle event after deferred deletion completes; Main clears its mirrored chapter references, preventing stale pointers during transitions.
 
 ## Actor perception component
-`PerceptionComponent` is a reusable child component that evaluates directional line-of-sight vision and distance-based hearing. The guard consumes its sensing results while retaining responsibility for movement, patrol, investigation, chase, and capture execution. `GuardStateMachine` separately owns the high-level patrol, investigation, and chase state and validates legal transitions. Future sentries or AI actors can reuse the sensing component while using their own state logic.
+`PerceptionComponent` is a reusable child component that evaluates directional line-of-sight vision and distance-based hearing. The guard consumes its sensing results while retaining responsibility for movement, patrol, investigation, chase, and capture execution. `GuardStateMachine` separately owns the high-level patrol, investigation, and chase state and validates legal transitions. `GuardMovementComponent` owns patrol-boundary handling, horizontal steering, facing, and gravity integration; the CharacterBody2D still resolves collisions through `move_and_slide()`. These components can be reused independently by future AI actors.
 
 ## Shared interaction contract
 All player-usable world objects inherit `Interactable` and implement the same typed API: `can_interact(actor)`, `get_interaction_prompt(actor)`, and `interact(actor)`. New interaction objects should extend `res://scripts/interactable.gd`.
