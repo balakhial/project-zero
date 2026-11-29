@@ -23,7 +23,8 @@ An original 2D cinematic puzzle-platformer prototype built with Godot 4.
 - Reusable lever interaction with independent gate-control requests, allowing multiple puzzle devices to control one gate without overwriting each other
 - Chapter exit trigger and completion state
 - Central EventBus autoload for typed cross-system gameplay events; GameManager remains the authoritative run/progress state owner
-- Central GameManager autoload for run state, failure, completion, restart, and progress persistence
+- Dedicated SaveService autoload for versioned chapter-scoped persistence; GameManager owns in-memory run state
+- Central GameManager autoload for run state, failure, completion, and restart
 - Reusable cinematic director with chapter title cards, animated letterbox bars, and centralized failure/completion overlays
 - Chapter presentation is isolated from world assembly so future chapters can reuse the same cinematic layer
 - Procedural cinematic lighting: soft overhead light pools, subtle fixture flicker, and a pulsing security-alarm glow
@@ -60,7 +61,8 @@ Push the metal crate onto the floor pressure plate to open the security shutter.
 - `scripts/main.gd` — chapter loading and shared service lifetime
 - `scripts/level_builder.gd` — chapter world composition
 - `scripts/event_bus.gd` — typed publish/subscribe contracts for run state, noise, checkpoints, puzzle flags, gate state, and security alerts
-- `scripts/game_manager.gd` — global run state, chapter-aware save validation, event publication, restart flow, and persistent progress
+- `scripts/save_service.gd` — versioned ConfigFile serialization, legacy-save migration, bounds validation, and chapter-scoped progress
+- `scripts/game_manager.gd` — global run state, event publication, and restart flow
 - `scripts/player.gd` — player movement, crouch, pushing, procedural animation, and generic interaction discovery
 - `scripts/enemy.gd` — patrol, hearing, investigation, vision, chase, and capture behavior
 - `scripts/chapter_exit.gd` — chapter completion trigger
@@ -95,6 +97,9 @@ The first four overhead pools follow main generator power; the remaining four an
 
 ### Data-driven objective system
 Each chapter can declare an ordered array of ObjectiveDefinition resources. ChapterDefinition validates objective IDs and completion conditions before assembly. ObjectiveTracker owns the HUD, observes persistent puzzle-flag changes, and can observe external world state such as the security shutter signal. LevelBuilder only creates and configures the tracker; it no longer contains objective evaluation or HUD presentation logic.
+
+### Persistence service
+`SaveService` owns disk I/O and schema/version validation for `user://project_zero_save.cfg`. It loads progress for the active chapter, validates checkpoint bounds, migrates legacy single-chapter checkpoint data, and preserves progress for other chapters. GameManager remains the in-memory source of truth and delegates persistence instead of handling ConfigFile directly.
 
 ### World Event Bus
 `EventBus` is an autoload registered before `GameManager`. GameManager publishes authoritative run, checkpoint, puzzle-flag, and noise changes while retaining its legacy signals for compatibility. The guard and spatial audio director subscribe to noise events; the objective tracker subscribes to puzzle, gate, and run-state events; checkpoints subscribe to checkpoint events. Security cameras publish alerts without holding a guard reference, so world systems communicate through event contracts instead of direct object dependencies.
