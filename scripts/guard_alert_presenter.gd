@@ -10,8 +10,10 @@ const HEARD_SIGHT_COLOR := Color(0.82, 0.58, 0.20, 0.5)
 
 var alert_label: Label
 var sight_line: Line2D
+var visual_root: Node2D
 
-func configure(visual_root: Node2D, detection_range: float) -> void:
+func configure(target_visual_root: Node2D, detection_range: float) -> void:
+	visual_root = target_visual_root
 	var alert_layer := CanvasLayer.new()
 	add_child(alert_layer)
 	alert_label = Label.new()
@@ -48,6 +50,7 @@ func show_caught() -> void:
 	alert_label.visible = true
 
 func update_facing(facing: float, detection_range: float) -> void:
+	visual_root.scale.x = facing
 	sight_line.points = PackedVector2Array([
 		Vector2(0, -36),
 		Vector2(detection_range, -36)
