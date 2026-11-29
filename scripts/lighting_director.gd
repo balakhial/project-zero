@@ -14,10 +14,40 @@ const LIGHT_POSITIONS: Array[Vector2] = [
 var _fixtures: Array[PointLight2D] = []
 var _alarm_light: PointLight2D
 var _elapsed := 0.0
+var _main_powered := false
+var _auxiliary_powered := false
 
 func _ready() -> void:
 	_create_fixture_texture()
 	_create_lights()
+
+func configure(generator: Node, breaker: Node) -> void:
+	if is_instance_valid(generator) and generator.has_signal("power_changed"):
+		generator.connect("power_changed", Callable(self, "set_main_power"))
+		if generator.has_method("is_power_available"):
+			set_main_power(bool(generator.call("is_power_available")))
+
+	if is_instance_valid(breaker) and breaker.has_signal("circuit_changed"):
+		breaker.connect("circuit_changed", Callable(self, "set_auxiliary_power"))
+		if breaker.has_method("is_circuit_active"):
+			set_auxiliary_power(bool(breaker.call("is_circuit_active")))
+
+	_update_power_visuals()
+
+func set_main_power(value: bool) -> void:
+	_main_powered = value
+	_update_power_visuals()
+
+func set_auxiliary_power(value: bool) -> void:
+	_auxiliary_powered = value
+	_update_power_visuals()
+
+func _update_power_visuals() -> void:
+	for index in range(_fixtures.size()):
+		var powered := _main_powered if index < 4 else _auxiliary_powered
+		_fixtures[index].energy = 0.62 if powered else 0.025
+	if is_instance_valid(_alarm_light):
+		_alarm_light.energy = 0.10 if _auxiliary_powered else 0.0
 
 func _create_fixture_texture() -> void:
 	var gradient := Gradient.new()
@@ -71,10 +101,17 @@ func _create_fixture_texture() -> void:
 func _process(delta: float) -> void:
 	_elapsed += delta
 	for index in range(_fixtures.size()):
-		var wave := sin(_elapsed * 1.7 + float(index) * 1.91) * 0.035
-		var secondary := sin(_elapsed * 4.3 + float(index) * 0.73) * 0.012
-		_fixtures[index].energy = 0.62 + wave + secondary
+		var powered := _main_powered if index < 4 else _auxiliary_powered
+		if powered:
+			var wave := sin(_elapsed * 1.7 + float(index) * 1.91) * 0.035
+			var secondary := sin(_elapsed * 4.3 + float(index) * 0.73) * 0.012
+			_fixtures[index].energy = 0.62 + wave + secondary
+		else:
+			_fixtures[index].energy = 0.025
 
 	if is_instance_valid(_alarm_light):
-		var pulse := maxf(0.0, sin(_elapsed * 2.8))
-		_alarm_light.energy = 0.10 + pulse * 0.24
+		if _auxiliary_powered:
+			var pulse := maxf(0.0, sin(_elapsed * 2.8))
+			_alarm_light.energy = 0.10 + pulse * 0.24
+		else:
+			_alarm_light.energy = 0.0
