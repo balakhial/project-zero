@@ -30,6 +30,9 @@ func _load_chapter(target_chapter_id: String) -> bool:
 		return false
 
 	var validation_errors := definition.validate_definition()
+	var next_chapter_error := CHAPTER_CATALOG_SCRIPT.validate_next_chapter(definition)
+	if not next_chapter_error.is_empty():
+		validation_errors.append(next_chapter_error)
 	if not validation_errors.is_empty():
 		for validation_error in validation_errors:
 			push_error("Invalid chapter '%s': %s" % [target_chapter_id, validation_error])
@@ -170,3 +173,23 @@ func _on_run_state_changed(state: String) -> void:
 		pause_overlay.visible = false
 	if is_instance_valid(level_builder):
 		level_builder.call("on_run_state_changed", state)
+
+	if state == GameManager.STATE_COMPLETED and not chapter_definition.next_chapter_id.is_empty():
+		_advance_to_next_chapter.call_deferred(chapter_definition.chapter_id, chapter_definition.next_chapter_id)
+
+func _advance_to_next_chapter(completed_chapter_id: String, next_chapter_id: String) -> void:
+	await get_tree().create_timer(1.8).timeout
+	if GameManager.state != GameManager.STATE_COMPLETED:
+		return
+	if chapter_definition == null or chapter_definition.chapter_id != completed_chapter_id:
+		return
+	if not CHAPTER_CATALOG_SCRIPT.has_chapter(next_chapter_id):
+		push_error("Cannot advance: next chapter '%s' is not registered." % next_chapter_id)
+		return
+
+	get_tree().paused = false
+	if is_instance_valid(level_builder):
+		level_builder.queue_free()
+		await get_tree().process_frame
+	level_builder = null
+	_load_chapter(next_chapter_id)
