@@ -19,7 +19,6 @@ var _auxiliary_powered := false
 
 func _ready() -> void:
 	_create_fixture_texture()
-	_create_lights()
 
 func configure(generator: Node, breaker: Node) -> void:
 	if is_instance_valid(generator) and generator.has_signal("power_changed"):
