@@ -14,7 +14,7 @@ PROJECT ZERO is an original 2D cinematic puzzle-platformer prototype built with 
 - Git repository: `https://github.com/balakhial/project-zero`
 - Main branch: `main`
 - Main scene: `res://scenes/main.tscn`
-- Autoloads: `EventBus = res://scripts/event_bus.gd`, `GameManager = res://scripts/game_manager.gd` (EventBus loads first)
+- Autoloads: `EventBus = res://scripts/event_bus.gd`, `SaveService = res://scripts/save_service.gd`, `GameManager = res://scripts/game_manager.gd` (in that order)
 
 ## Current architecture
 - ChapterCatalog resolves chapter IDs to ChapterDefinition resources.
@@ -24,8 +24,15 @@ PROJECT ZERO is an original 2D cinematic puzzle-platformer prototype built with 
 - ObjectiveTracker is a chapter-owned CanvasLayer service. It renders objective progress and subscribes to EventBus puzzle, gate, and run-state events.
 - Security cameras publish alerts through EventBus and do not retain a guard reference. The guard and audio director subscribe to shared noise events; checkpoint visuals subscribe to checkpoint events.
 - LevelBuilder composes world entities and configures ObjectiveTracker; objective evaluation and HUD presentation are no longer implemented inside LevelBuilder.
-- Main owns shared services and chapter transitions; GameManager owns run state and chapter-scoped persistent progress. EventBus distributes typed events while GameManager remains the source of truth.
+- SaveService owns versioned disk serialization and chapter-scoped progress loading; GameManager remains the in-memory source of truth and delegates persistence.
+- Main owns shared services and chapter transitions; GameManager owns run state. EventBus distributes typed events while GameManager remains the source of truth.
 - Interactable defines the shared typed interaction API inherited by player-usable world objects.
+
+## Persistence service
+- SaveService owns `ConfigFile` disk I/O and schema version 3.
+- Chapter progress is loaded by chapter ID, with checkpoint bounds validation and legacy single-chapter save migration.
+- Saving one chapter preserves other chapter sections and the global completed-chapter list.
+- GameManager no longer reads or writes save files directly.
 
 ## World Event Bus contracts
 - `run_state_changed(state)` — run lifecycle transitions, including caught and completed.
