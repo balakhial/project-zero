@@ -232,11 +232,25 @@ func _apply_gravity(delta: float) -> void:
 
 func _update_crouch() -> void:
 	var wants_crouch := Input.is_action_pressed("crouch") and is_on_floor()
+	if is_crouching and not wants_crouch and not _has_standing_clearance():
+		wants_crouch = true
 	if is_crouching == wants_crouch:
 		return
 	is_crouching = wants_crouch
 	body_capsule.height = 32.0 if is_crouching else 48.0
 	body_collision.position.y = -16.0 if is_crouching else -24.0
+
+func _has_standing_clearance() -> bool:
+	var space_state := get_world_2d().direct_space_state
+	var ray_offsets: Array[float] = [-8.0, 0.0, 8.0]
+	for offset in ray_offsets:
+		var ray_start := global_position + Vector2(offset, -31.0)
+		var ray_end := global_position + Vector2(offset, -50.0)
+		var query := PhysicsRayQueryParameters2D.create(ray_start, ray_end, collision_mask, [get_rid()])
+		query.collide_with_areas = false
+		if not space_state.intersect_ray(query).is_empty():
+			return false
+	return true
 
 func _push_rigid_bodies(direction: float) -> bool:
 	if is_zero_approx(direction):
