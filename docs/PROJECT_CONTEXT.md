@@ -164,3 +164,12 @@ Then open the project in Godot and press F5. The user should report the complete
 - Added `tests/smoke_test.gd`, which instantiates the real main scene and verifies player/guard groups, required puzzle nodes, generator-to-breaker power state, camera-to-guard references, and camera circuit state.
 - Updated GitHub Actions to run this integration test after editor import instead of relying only on a timed scene launch.
 - Headless integration checks do not replace manual Windows Compatibility-renderer, input, physics, and visual testing.
+
+
+## Multi-chapter architecture — 2026-11-29
+- Added `scripts/chapter_catalog.gd` as a central registry of chapter IDs to ChapterDefinition resources.
+- Added an exported `builder_script` contract to ChapterDefinition. Each chapter can now choose its own Node2D builder while retaining the shared main-scene services.
+- Added ChapterDefinition validation for identity, positive world/save/camera bounds, spawn and exit containment, builder assignment, and self-referencing next-chapter IDs.
+- Refactored `main.gd` to resolve the requested chapter ID through ChapterCatalog, validate the resource, configure GameManager, and instantiate the declared builder.
+- Chapter 01 explicitly assigns the existing station LevelBuilder. The current content remains unchanged; this is a foundation for distinct future chapter builders, not a Chapter 02 implementation.
+- Expanded the headless integration test to cover catalog lookup, unknown IDs, definition validation, and active chapter selection.
