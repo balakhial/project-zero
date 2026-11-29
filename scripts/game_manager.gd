@@ -8,8 +8,6 @@ signal puzzle_flag_changed(flag_id: String, value: bool)
 const STATE_PLAYING := "playing"
 const STATE_CAUGHT := "caught"
 const STATE_COMPLETED := "completed"
-const SAVE_PATH := "user://project_zero_save.cfg"
-const SAVE_VERSION := 3
 
 var state := STATE_PLAYING
 var checkpoint_position := Vector2(120, 620)
@@ -38,7 +36,10 @@ func configure_chapter(definition: Resource) -> void:
 	if _configured_chapter_id != chapter_id:
 		checkpoint_position = default_spawn_position
 		puzzle_flags.clear()
-		_load_progress()
+		var progress := SaveService.load_chapter_progress(chapter_id, default_spawn_position, world_limits)
+		checkpoint_position = progress["checkpoint_position"]
+		puzzle_flags = progress["puzzle_flags"]
+		completed_chapters = progress["completed_chapters"]
 		_configured_chapter_id = chapter_id
 
 func reset_run() -> void:
@@ -53,7 +54,7 @@ func set_checkpoint(world_position: Vector2) -> void:
 	if checkpoint_position.distance_to(world_position) < 1.0:
 		return
 	checkpoint_position = world_position
-	_save_progress()
+	_persist_progress()
 	checkpoint_changed.emit(checkpoint_position)
 	EventBus.publish_checkpoint(checkpoint_position)
 
@@ -98,66 +99,8 @@ func complete_chapter() -> void:
 	run_state_changed.emit(state)
 	EventBus.publish_run_state(state)
 
-func _chapter_section() -> String:
-	return "chapter:" + chapter_id
-
-func _load_progress() -> void:
-	var config := ConfigFile.new()
-	var error := config.load(SAVE_PATH)
-	if error != OK:
-		return
-
-	var version := int(config.get_value("meta", "version", 1))
-	if version < 1 or version > SAVE_VERSION:
-		push_warning("PROJECT ZERO save data has an unsupported version; using default progress.")
-		return
-
-	var saved_completed: Variant = config.get_value("global", "completed_chapters", [])
-	if saved_completed is Array:
-		for completed_id in saved_completed:
-			var id := str(completed_id)
-			if not id.is_empty() and not completed_chapters.has(id):
-				completed_chapters.append(id)
-
-	var section := _chapter_section()
-	var saved_chapter := str(config.get_value("progress", "chapter_id", chapter_id))
-	var has_legacy_progress := version < 3 and saved_chapter == chapter_id
-	var saved_position: Variant = default_spawn_position
-	if config.has_section_key(section, "checkpoint_position"):
-		saved_position = config.get_value(section, "checkpoint_position")
-	elif has_legacy_progress:
-		saved_position = config.get_value("progress", "checkpoint_position", default_spawn_position)
-
-	if saved_position is Vector2:
-		var position_value: Vector2 = saved_position
-		if world_limits.has_point(position_value):
-			checkpoint_position = position_value
-		else:
-			push_warning("PROJECT ZERO save checkpoint is outside the current chapter bounds.")
-	else:
-		push_warning("PROJECT ZERO save data contains an invalid checkpoint.")
-
-	var saved_flags: Variant = config.get_value(section, "puzzle_flags", {})
-	if saved_flags is Dictionary:
-		for key in saved_flags:
-			puzzle_flags[str(key)] = bool(saved_flags[key])
-
-func _save_progress() -> void:
-	var config := ConfigFile.new()
-	var load_error := config.load(SAVE_PATH)
-	if load_error != OK and load_error != ERR_FILE_NOT_FOUND:
-		push_warning("Could not read existing PROJECT ZERO save data before updating it.")
-		return
-
-	config.set_value("meta", "version", SAVE_VERSION)
-	config.set_value("global", "completed_chapters", completed_chapters)
-	var section := _chapter_section()
-	config.set_value(section, "checkpoint_position", checkpoint_position)
-	config.set_value(section, "puzzle_flags", puzzle_flags)
-
-	var error := config.save(SAVE_PATH)
-	if error != OK:
-		push_warning("Could not save PROJECT ZERO progress. Error code: %s" % error)
+func _persist_progress() -> void:
+	SaveService.save_chapter_progress(chapter_id, checkpoint_position, puzzle_flags, completed_chapters)
 
 func _restart_after_delay() -> void:
 	await get_tree().create_timer(1.4).timeout
