@@ -11,10 +11,14 @@ const PLAYER_VERTICAL_MOTION_MODEL_SCRIPT = preload("res://scripts/player_vertic
 const PLAYER_IMPACT_MODEL_SCRIPT = preload("res://scripts/player_impact_model.gd")
 const PLAYER_CAMERA_RIG_SCRIPT = preload("res://scripts/player_camera_rig.gd")
 
+const WATCHDOG_SECONDS := 45.0
+
 var _failed := false
+var _finished := false
 
 func _ready() -> void:
 	call_deferred("_run")
+	_watchdog()
 
 func _run() -> void:
 	_expect(CHAPTER_CATALOG_SCRIPT.has_chapter("chapter_01"), "Chapter catalog must register Chapter 01")
@@ -214,6 +218,13 @@ func _run() -> void:
 	_expect(lifecycle.get_child_count() == 0, "Unloading a chapter must dispose of its builder node")
 	_finish()
 
+func _watchdog() -> void:
+	await get_tree().create_timer(WATCHDOG_SECONDS).timeout
+	if _finished:
+		return
+	push_error("PROJECT ZERO SMOKE TEST TIMED OUT after %.1f seconds" % WATCHDOG_SECONDS)
+	get_tree().quit(1)
+
 func _has_property(target: Object, property_name: StringName) -> bool:
 	for property in target.get_property_list():
 		if StringName(property.name) == property_name:
@@ -227,6 +238,9 @@ func _expect(condition: bool, message: String) -> void:
 	push_error("PROJECT ZERO SMOKE TEST: " + message)
 
 func _finish() -> void:
+	if _finished:
+		return
+	_finished = true
 	if _failed:
 		push_error("PROJECT ZERO SMOKE TEST FAILED")
 		get_tree().quit(1)
