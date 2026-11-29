@@ -50,14 +50,21 @@ func _bind_key(action: String, key: Key) -> void:
 	InputMap.action_add_event(action, event)
 
 func _unhandled_input(event: InputEvent) -> void:
+	if not is_inside_tree():
+		return
+
+	var viewport := get_viewport()
+	if not is_instance_valid(viewport):
+		return
+
 	if event.is_action_pressed("pause") and not event.is_echo():
 		if GameManager.is_run_active():
 			_set_paused(not get_tree().paused)
-		get_viewport().set_input_as_handled()
+		viewport.set_input_as_handled()
 		return
 	if event.is_action_pressed("restart"):
 		_restart_chapter()
-		get_viewport().set_input_as_handled()
+		viewport.set_input_as_handled()
 
 func _build_pause_menu() -> void:
 	pause_layer = CanvasLayer.new()
