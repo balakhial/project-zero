@@ -14,16 +14,26 @@ PROJECT ZERO is an original 2D cinematic puzzle-platformer prototype built with 
 - Git repository: `https://github.com/balakhial/project-zero`
 - Main branch: `main`
 - Main scene: `res://scenes/main.tscn`
-- Autoload: `GameManager = res://scripts/game_manager.gd`
+- Autoloads: `EventBus = res://scripts/event_bus.gd`, `GameManager = res://scripts/game_manager.gd` (EventBus loads first)
 
 ## Current architecture
 - ChapterCatalog resolves chapter IDs to ChapterDefinition resources.
 - Each ChapterDefinition selects a builder script and contains world configuration plus an ordered list of ObjectiveDefinition resources.
 - ChapterDefinition validates metadata, world bounds, spawn/exit positions, builder assignment, objective IDs/conditions, and next-chapter references before loading.
-- ObjectiveTracker is a chapter-owned CanvasLayer service. It renders objective progress, observes GameManager puzzle flags, and subscribes to public world-state signals such as the gate's open-state signal.
+- EventBus is the typed cross-system event contract. GameManager publishes authoritative state changes; consumers subscribe without requiring direct references between world objects.
+- ObjectiveTracker is a chapter-owned CanvasLayer service. It renders objective progress and subscribes to EventBus puzzle, gate, and run-state events.
+- Security cameras publish alerts through EventBus and do not retain a guard reference. The guard and audio director subscribe to shared noise events; checkpoint visuals subscribe to checkpoint events.
 - LevelBuilder composes world entities and configures ObjectiveTracker; objective evaluation and HUD presentation are no longer implemented inside LevelBuilder.
-- Main owns shared services and chapter transitions; GameManager owns run state and chapter-scoped persistent progress.
+- Main owns shared services and chapter transitions; GameManager owns run state and chapter-scoped persistent progress. EventBus distributes typed events while GameManager remains the source of truth.
 - Interactable defines the shared typed interaction API inherited by player-usable world objects.
+
+## World Event Bus contracts
+- `run_state_changed(state)` — run lifecycle transitions, including caught and completed.
+- `noise_emitted(position, loudness)` — player and physics noise consumed by the guard and audio director.
+- `checkpoint_changed(position)` and `puzzle_flag_changed(id, value)` — persistent progression changes.
+- `gate_state_changed(gate_id, is_open)` — world mechanism state for objective evaluation.
+- `security_alert(position)` — camera detections delivered to the guard without a direct camera-to-guard reference.
+- Publishers use `publish_*` methods; consumers subscribe to signals. Legacy GameManager signals remain available during migration.
 
 ## Current implemented gameplay and presentation
 - Character movement, running, jumping, crouching, procedural animation, coyote time, jump buffering, and early ledge-mantle traversal.
