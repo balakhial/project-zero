@@ -27,7 +27,7 @@ var _mantle_duration := 0.30
 var _mantle_start := Vector2.ZERO
 var _mantle_target := Vector2.ZERO
 var interaction_prompt: Label
-var _current_interactable: Node
+var _current_interactable: Interactable
 var camera_bounds := Rect2(0.0, 0.0, 2600.0, 720.0)
 
 func _ready() -> void:
@@ -219,33 +219,32 @@ func _find_nearest_interactable() -> Node:
 	var nearest_distance := INF
 
 	for node in get_tree().get_nodes_in_group("interactable"):
-		if not is_instance_valid(node) or not node.has_method("can_interact") or not node.has_method("interact"):
+		if not is_instance_valid(node) or not node is Interactable:
 			continue
-		if not bool(node.call("can_interact", self)):
-			continue
-		if not node is Node2D:
+		var interactable := node as Interactable
+		if not interactable.can_interact(self):
 			continue
 
-		var distance := global_position.distance_to((node as Node2D).global_position)
+		var distance := global_position.distance_to(interactable.global_position)
 		if distance < nearest_distance:
 			nearest_distance = distance
-			nearest = node
+			nearest = interactable
 
 	return nearest
 
 func _update_interaction_prompt() -> void:
 	_current_interactable = _find_nearest_interactable()
-	if is_instance_valid(_current_interactable) and _current_interactable.has_method("get_interaction_prompt"):
-		interaction_prompt.text = str(_current_interactable.call("get_interaction_prompt", self))
+	if is_instance_valid(_current_interactable):
+		interaction_prompt.text = _current_interactable.get_interaction_prompt(self)
 		interaction_prompt.visible = not interaction_prompt.text.is_empty()
 	else:
 		interaction_prompt.visible = false
 
 func _interact_with_nearest() -> bool:
 	var target := _find_nearest_interactable()
-	if not is_instance_valid(target) or not target.has_method("interact"):
+	if not is_instance_valid(target):
 		return false
-	target.call("interact", self)
+	target.interact(self)
 	return true
 
 func _leave_hide_spot() -> void:
