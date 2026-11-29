@@ -9,6 +9,8 @@ var run_state_override := ""
 func configure(definitions: Array[ObjectiveDefinition], gate: Node) -> void:
 	objective_definitions = definitions.duplicate()
 	_build_hud()
+	if not EventBus.run_state_changed.is_connected(on_run_state_changed):
+		EventBus.run_state_changed.connect(on_run_state_changed)
 	if not EventBus.puzzle_flag_changed.is_connected(_on_puzzle_flag_changed):
 		EventBus.puzzle_flag_changed.connect(_on_puzzle_flag_changed)
 	if not EventBus.gate_state_changed.is_connected(_on_event_gate_state_changed):
