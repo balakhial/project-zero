@@ -145,3 +145,9 @@ Then open the project in Godot and press F5. The user should report the complete
 - HUD reports generator online/offline, auxiliary circuit active/inactive (including the main-power dependency), and security shutter open/closed.
 - Initial HUD state is refreshed after the chapter has been assembled, so save data is reflected immediately.
 - This is a read-only presentation layer; it does not change puzzle rules or gate access conditions.
+
+
+## Security-camera initialization — 2026-11-29
+- Chapter assembly now creates the guard before initializing the auxiliary circuit's security cameras.
+- Each camera receives the already-initialized `StationGuard` node directly during configuration; camera power continues to follow the circuit-breaker signal.
+- This removes the previous temporary null guard reference and makes the camera-to-guard dependency explicit. Runtime detection and visibility still require in-engine testing.
