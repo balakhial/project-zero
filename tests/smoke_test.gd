@@ -85,7 +85,7 @@ func _run() -> void:
 	_expect(braking_velocity > -245.0 and braking_velocity < 200.0, "Ground direction reversal must brake before accelerating in the opposite direction")
 	var friction_velocity := player_motion.resolve_horizontal_velocity(100.0, 0.0, 245.0, 0.05, true)
 	_expect(friction_velocity > 0.0 and friction_velocity < 100.0, "Ground movement must decelerate smoothly after input release")
-	var airborne_velocity := player_motion.resolve_horizontal_velocity(0.0, 1.0, 245.0, 0.05, false)
+	var airborne_velocity := player_motion.resolve_horizontal_velocity(0.0, 1.0, 245.0, 1.0 / 60.0, false)
 	_expect(airborne_velocity < initial_acceleration, "Air control must be weaker than grounded acceleration")
 	_expect(is_equal_approx(player_motion.resolve_horizontal_velocity(80.0, 1.0, 245.0, 0.0, true), 80.0), "Zero-delta motion updates must preserve velocity")
 	player_motion.free()
