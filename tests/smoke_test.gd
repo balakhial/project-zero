@@ -19,7 +19,18 @@ func _run() -> void:
 	invalid_next.next_chapter_id = "missing_chapter"
 	_expect(not CHAPTER_CATALOG_SCRIPT.validate_next_chapter(invalid_next).is_empty(), "Catalog must reject unregistered next chapters")
 	_expect(CHAPTER.builder_script != null, "Chapter 01 must declare its builder script")
+	_expect(CHAPTER.objectives.size() == 3, "Chapter 01 must declare three data-driven objectives")
+	for objective in CHAPTER.objectives:
+		_expect(is_instance_valid(objective), "Every chapter objective resource must load")
+		if is_instance_valid(objective):
+			_expect(objective.validate_definition().is_empty(), "Every chapter objective must pass validation")
 	_expect(load("res://scripts/interactable.gd") != null, "Shared Interactable contract must be available")
+	_expect(load("res://scripts/objective_tracker.gd") != null, "Reusable ObjectiveTracker must be available")
+
+	var duplicate_objectives := CHAPTER.duplicate() as ChapterDefinition
+	duplicate_objectives.objectives = CHAPTER.objectives.duplicate()
+	duplicate_objectives.objectives.append(CHAPTER.objectives[0])
+	_expect(not duplicate_objectives.validate_definition().is_empty(), "Chapter validation must reject duplicate objective IDs")
 
 	var main := MAIN_SCENE.instantiate()
 	add_child(main)
@@ -38,6 +49,7 @@ func _run() -> void:
 	var gate := builder.get_node_or_null("Gate")
 	var generator := builder.get_node_or_null("GeneratorPanel")
 	var breaker := builder.get_node_or_null("AuxiliaryCircuitBreaker")
+	var objective_tracker := builder.get_node_or_null("ObjectiveTracker")
 
 	_expect(is_instance_valid(player), "Chapter must create a player in the player group")
 	_expect(is_instance_valid(guard), "Chapter must create the named StationGuard")
@@ -45,6 +57,10 @@ func _run() -> void:
 	_expect(is_instance_valid(gate), "Chapter must create the security gate")
 	_expect(is_instance_valid(generator), "Chapter must create the generator panel")
 	_expect(is_instance_valid(breaker), "Chapter must create the auxiliary circuit breaker")
+	_expect(is_instance_valid(objective_tracker), "Chapter must create an independent ObjectiveTracker")
+	if is_instance_valid(objective_tracker):
+		_expect(objective_tracker.get("objective_definitions").size() == CHAPTER.objectives.size(), "ObjectiveTracker must receive the chapter objective resources")
+		_expect(objective_tracker.call("is_objective_completed", "open_shutter") == bool(gate.get("is_open")), "Shutter objective must initialize from the live gate state")
 	for interactable in get_tree().get_nodes_in_group("interactable"):
 		_expect(interactable is Interactable, "Every registered interactable must implement the shared Interactable contract")
 		_expect(interactable.has_method("can_interact") and interactable.has_method("get_interaction_prompt") and interactable.has_method("interact"), "Interactables must expose the complete interaction contract")
