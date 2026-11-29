@@ -30,6 +30,12 @@ func _run() -> void:
 	var invalid_next := CHAPTER.duplicate() as ChapterDefinition
 	invalid_next.next_chapter_id = "missing_chapter"
 	_expect(not CHAPTER_CATALOG_SCRIPT.validate_next_chapter(invalid_next).is_empty(), "Catalog must reject unregistered next chapters")
+	var invalid_layout := CHAPTER.duplicate() as ChapterDefinition
+	invalid_layout.crate_position = Vector2(CHAPTER.world_size.x + 10.0, CHAPTER.floor_y)
+	_expect(not invalid_layout.validate_definition().is_empty(), "Chapter validation must reject gameplay objects outside world bounds")
+	var invalid_camera_bounds := CHAPTER.duplicate() as ChapterDefinition
+	invalid_camera_bounds.camera_bounds = Rect2(-10.0, 0.0, 200.0, 200.0)
+	_expect(not invalid_camera_bounds.validate_definition().is_empty(), "Chapter validation must reject camera bounds outside world bounds")
 	_expect(CHAPTER.builder_script != null, "Chapter 01 must declare its builder script")
 	_expect(CHAPTER.objectives.size() == 3, "Chapter 01 must declare three data-driven objectives")
 	for objective in CHAPTER.objectives:
