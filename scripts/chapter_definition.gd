@@ -34,3 +34,29 @@ class_name ChapterDefinition
 @export var cinematic_trigger_radius: float = 76.0
 @export var cinematic_once_flag: String = "chapter_01_first_reveal_seen"
 @export_range(0.0, 1200.0, 10.0) var cinematic_reveal_noise: float = 520.0
+
+
+@export_group("Chapter Assembly")
+@export var builder_script: Script = preload("res://scripts/level_builder.gd")
+
+func validate_definition() -> PackedStringArray:
+	var errors := PackedStringArray()
+	if chapter_id.strip_edges().is_empty():
+		errors.append("Chapter ID cannot be empty.")
+	if chapter_title.strip_edges().is_empty():
+		errors.append("Chapter title cannot be empty.")
+	if world_size.x <= 0.0 or world_size.y <= 0.0:
+		errors.append("World size must be positive.")
+	if save_bounds.size.x <= 0.0 or save_bounds.size.y <= 0.0:
+		errors.append("Save bounds must have a positive size.")
+	if camera_bounds.size.x <= 0.0 or camera_bounds.size.y <= 0.0:
+		errors.append("Camera bounds must have a positive size.")
+	if not save_bounds.has_point(spawn_position):
+		errors.append("Spawn position must be inside save bounds.")
+	if not Rect2(Vector2.ZERO, world_size).has_point(exit_position):
+		errors.append("Exit position must be inside world bounds.")
+	if builder_script == null:
+		errors.append("A chapter builder script must be assigned.")
+	if next_chapter_id == chapter_id:
+		errors.append("A chapter cannot point to itself as its next chapter.")
+	return errors
