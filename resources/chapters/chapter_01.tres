@@ -1,9 +1,11 @@
-[gd_resource type="Resource" script_class="ChapterDefinition" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="ChapterDefinition" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/chapter_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/level_builder.gd" id="2"]
 
 [resource]
 script = ExtResource("1")
+builder_script = ExtResource("2")
 chapter_id = "chapter_01"
 chapter_title = "CHAPTER 01"
 chapter_subtitle = "THE SILENT STATION"
