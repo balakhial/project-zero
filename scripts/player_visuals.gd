@@ -26,9 +26,22 @@ var _landing_compression := 1.0
 var _dust_timer := 0.0
 var _dust_side := 1.0
 var _last_step_cycle := -1
+var _previous_horizontal_speed := 0.0
+var _motion_lean := 0.0
 
 func update_pose(delta: float, horizontal_speed: float, vertical_speed: float, grounded: bool, crouched: bool, pushing: bool, landed: bool, climbing: bool = false, landing_duration: float = 0.16, landing_compression: float = 1.0) -> void:
 	var moving := absf(horizontal_speed) > 8.0 and grounded and not pushing
+	var facing := signf(horizontal_speed)
+	if is_zero_approx(facing):
+		facing = signf(_previous_horizontal_speed)
+	if is_zero_approx(facing):
+		facing = 1.0
+	var acceleration_along_facing := 0.0
+	if delta > 0.0001:
+		acceleration_along_facing = (horizontal_speed - _previous_horizontal_speed) / delta * facing
+	_previous_horizontal_speed = horizontal_speed
+	var lean_target := clampf(acceleration_along_facing / 1800.0, -1.0, 1.0) * 2.8
+	_motion_lean = lerpf(_motion_lean, lean_target, 1.0 - exp(-9.0 * maxf(delta, 0.0)))
 	if moving:
 		_walk_phase += delta * (7.2 if crouched else 10.2)
 		var step_cycle := int(floor(_walk_phase / PI))
@@ -67,9 +80,9 @@ func _draw() -> void:
 	var drop := crouch * 10.0 + landing_compression
 	var push_lean := _push_blend * 5.0
 	var brace := sin(_push_phase) * 0.7 * _push_blend
-	var hip := Vector2(-1.0 - push_lean * 0.25, -24.0 + drop * 0.65 + idle_bob + walk_bob)
-	var shoulder := Vector2(push_lean + sin(_walk_phase) * 0.7 * _move_blend, -40.0 + drop + idle_bob + walk_bob + _push_blend * 2.5 - _climb_blend * 2.0 + brace)
-	var head_center := Vector2(2.5 + push_lean, -51.0 + drop + idle_bob + walk_bob - air * 1.5 - _climb_blend * 1.5 + brace * 0.35)
+	var hip := Vector2(-1.0 - push_lean * 0.25 - _motion_lean * 0.15, -24.0 + drop * 0.65 + idle_bob + walk_bob)
+	var shoulder := Vector2(push_lean + _motion_lean + sin(_walk_phase) * 0.7 * _move_blend, -40.0 + drop + idle_bob + walk_bob + _push_blend * 2.5 - _climb_blend * 2.0 + brace)
+	var head_center := Vector2(2.5 + push_lean + _motion_lean * 0.65, -51.0 + drop + idle_bob + walk_bob - air * 1.5 - _climb_blend * 1.5 + brace * 0.35)
 
 	_draw_shadow()
 	_draw_step_dust()
