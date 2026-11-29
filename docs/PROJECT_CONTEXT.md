@@ -105,3 +105,10 @@ Then open the project in Godot and press F5. If Godot reports an error, provide 
 - `scripts/player.gd` owns the camera node and supplies itself plus the active chapter bounds during configuration; the camera remains a presentation-only observer.
 - `snap_to_target()` provides an explicit snap operation for future respawn and cinematic transitions.
 - Smoke coverage checks the camera rig type, active camera state, and tracked actor reference.
+
+
+## Player pose anticipation
+- `PlayerVisuals` estimates horizontal acceleration from successive velocity samples and converts it into a bounded, smoothed torso/head weight shift.
+- Positive acceleration leans the upper body into movement; deceleration counter-leans against the current facing direction to communicate inertia and braking.
+- The pose layer remains presentation-only; `PlayerMotionModel` and `CharacterBody2D` continue to own movement and collision behavior.
+- The integration smoke test checks both acceleration anticipation and braking counter-lean.
