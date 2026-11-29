@@ -11,6 +11,7 @@ const PLAYER_VISUAL_SCRIPT = preload("res://scripts/player_visuals.gd")
 const PLAYER_MOTION_MODEL_SCRIPT = preload("res://scripts/player_motion_model.gd")
 const PLAYER_VERTICAL_MOTION_MODEL_SCRIPT = preload("res://scripts/player_vertical_motion_model.gd")
 const PLAYER_IMPACT_MODEL_SCRIPT = preload("res://scripts/player_impact_model.gd")
+const PLAYER_CAMERA_RIG_SCRIPT = preload("res://scripts/player_camera_rig.gd")
 
 var visuals: Node2D
 var motion_model: PlayerMotionModel
@@ -58,16 +59,10 @@ func _ready() -> void:
 	add_child(visuals)
 
 	var camera := Camera2D.new()
-	camera.position = Vector2(0, -105)
-	camera.position_smoothing_enabled = true
-	camera.position_smoothing_speed = 5.0
-	camera.limit_left = int(camera_bounds.position.x)
-	camera.limit_top = int(camera_bounds.position.y)
-	camera.limit_right = int(camera_bounds.end.x)
-	camera.limit_bottom = int(camera_bounds.end.y)
+	camera.name = "PlayerCameraRig"
+	camera.set_script(PLAYER_CAMERA_RIG_SCRIPT)
 	add_child(camera)
-	camera.make_current()
-
+	camera.call("configure", self, camera_bounds)
 	var ui_layer := CanvasLayer.new()
 	ui_layer.name = "PlayerHUD"
 	add_child(ui_layer)
