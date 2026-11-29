@@ -148,3 +148,7 @@ All player-usable world objects inherit `Interactable` and implement the same ty
 - `scripts/player.gd` creates and configures the camera rig rather than embedding camera tuning in player setup.
 - The camera reads actor motion but does not own or modify gameplay physics. `snap_to_target()` is available for future checkpoint/cutscene transitions.
 - `tests/smoke_test.gd` verifies camera script availability, active-camera state, and target ownership.
+
+
+## Player movement anticipation
+`PlayerVisuals` derives a bounded torso lean from changes in horizontal velocity. Acceleration produces a subtle forward weight shift; braking produces a counter-lean as momentum is shed. The response is smoothed independently from locomotion physics and covered by the headless smoke test.
