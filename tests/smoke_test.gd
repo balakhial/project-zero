@@ -1,0 +1,65 @@
+extends SceneTree
+
+const MAIN_SCENE: PackedScene = preload("res://scenes/main.tscn")
+const CHAPTER: ChapterDefinition = preload("res://resources/chapters/chapter_01.tres")
+
+var _failed := false
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+func _run() -> void:
+	var main := MAIN_SCENE.instantiate()
+	root.add_child(main)
+	await process_frame
+	await physics_frame
+
+	var builder := main.get_node_or_null("LevelBuilder")
+	_expect(is_instance_valid(builder), "Main scene must create LevelBuilder")
+	if not is_instance_valid(builder):
+		_finish()
+		return
+
+	var player := get_first_node_in_group("player")
+	var guard := builder.get_node_or_null("StationGuard")
+	var gate := builder.get_node_or_null("Gate")
+	var generator := builder.get_node_or_null("GeneratorPanel")
+	var breaker := builder.get_node_or_null("AuxiliaryCircuitBreaker")
+
+	_expect(is_instance_valid(player), "Chapter must create a player in the player group")
+	_expect(is_instance_valid(guard), "Chapter must create the named StationGuard")
+	_expect(is_instance_valid(guard) and guard.is_in_group("security_guard"), "StationGuard must join the security_guard group")
+	_expect(is_instance_valid(gate), "Chapter must create the security gate")
+	_expect(is_instance_valid(generator), "Chapter must create the generator panel")
+	_expect(is_instance_valid(breaker), "Chapter must create the auxiliary circuit breaker")
+
+	if is_instance_valid(generator) and is_instance_valid(breaker):
+		_expect(bool(breaker.get("supply_available")) == bool(generator.call("is_power_available")), "Auxiliary breaker must receive generator power state")
+
+	var camera_count := 0
+	for index in range(CHAPTER.security_camera_positions.size()):
+		var camera_name := "SecurityCamera_%02d" % (index + 1)
+		var camera := builder.get_node_or_null(camera_name)
+		_expect(is_instance_valid(camera), "Chapter must create %s" % camera_name)
+		if is_instance_valid(camera):
+			camera_count += 1
+			_expect(camera.get("guard") == guard, "%s must reference StationGuard" % camera_name)
+			if is_instance_valid(breaker):
+				_expect(bool(camera.get("powered")) == bool(breaker.call("is_circuit_active")), "%s must inherit auxiliary-circuit power" % camera_name)
+
+	_expect(camera_count == CHAPTER.security_camera_positions.size(), "All configured security cameras must be instantiated")
+	_finish()
+
+func _expect(condition: bool, message: String) -> void:
+	if condition:
+		return
+	_failed = true
+	push_error("PROJECT ZERO SMOKE TEST: " + message)
+
+func _finish() -> void:
+	if _failed:
+		push_error("PROJECT ZERO SMOKE TEST FAILED")
+		quit(1)
+	else:
+		print("PROJECT ZERO SMOKE TEST PASSED")
+		quit(0)
