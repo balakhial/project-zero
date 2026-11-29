@@ -44,6 +44,7 @@ func configure_chapter(definition: Resource) -> void:
 func reset_run() -> void:
 	state = STATE_PLAYING
 	run_state_changed.emit(state)
+	EventBus.publish_run_state(state)
 
 func set_checkpoint(world_position: Vector2) -> void:
 	if not world_limits.has_point(world_position):
@@ -54,6 +55,7 @@ func set_checkpoint(world_position: Vector2) -> void:
 	checkpoint_position = world_position
 	_save_progress()
 	checkpoint_changed.emit(checkpoint_position)
+	EventBus.publish_checkpoint(checkpoint_position)
 
 func set_puzzle_flag(flag_id: String, value: bool) -> void:
 	if flag_id.is_empty():
@@ -63,6 +65,7 @@ func set_puzzle_flag(flag_id: String, value: bool) -> void:
 	puzzle_flags[flag_id] = value
 	_save_progress()
 	puzzle_flag_changed.emit(flag_id, value)
+	EventBus.publish_puzzle_flag(flag_id, value)
 
 func get_puzzle_flag(flag_id: String, default_value: bool = false) -> bool:
 	return bool(puzzle_flags.get(flag_id, default_value))
@@ -72,6 +75,7 @@ func is_chapter_completed(target_chapter_id: String) -> bool:
 
 func report_noise(world_position: Vector2, loudness: float) -> void:
 	noise_emitted.emit(world_position, loudness)
+	EventBus.publish_noise(world_position, loudness)
 
 func is_run_active() -> bool:
 	return state == STATE_PLAYING
@@ -81,6 +85,7 @@ func mark_player_caught() -> void:
 		return
 	state = STATE_CAUGHT
 	run_state_changed.emit(state)
+	EventBus.publish_run_state(state)
 	_restart_after_delay()
 
 func complete_chapter() -> void:
@@ -91,6 +96,7 @@ func complete_chapter() -> void:
 		completed_chapters.append(chapter_id)
 	_save_progress()
 	run_state_changed.emit(state)
+	EventBus.publish_run_state(state)
 
 func _chapter_section() -> String:
 	return "chapter:" + chapter_id
