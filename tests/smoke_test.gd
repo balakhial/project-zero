@@ -1,18 +1,18 @@
-extends SceneTree
+extends Node
 
 const MAIN_SCENE: PackedScene = preload("res://scenes/main.tscn")
 const CHAPTER: ChapterDefinition = preload("res://resources/chapters/chapter_01.tres")
 
 var _failed := false
 
-func _initialize() -> void:
+func _ready() -> void:
 	call_deferred("_run")
 
 func _run() -> void:
 	var main := MAIN_SCENE.instantiate()
-	root.add_child(main)
-	await process_frame
-	await physics_frame
+	add_child(main)
+	await get_tree().process_frame
+	await get_tree().physics_frame
 
 	var builder := main.get_node_or_null("LevelBuilder")
 	_expect(is_instance_valid(builder), "Main scene must create LevelBuilder")
@@ -20,7 +20,7 @@ func _run() -> void:
 		_finish()
 		return
 
-	var player := get_first_node_in_group("player")
+	var player := get_tree().get_first_node_in_group("player")
 	var guard := builder.get_node_or_null("StationGuard")
 	var gate := builder.get_node_or_null("Gate")
 	var generator := builder.get_node_or_null("GeneratorPanel")
@@ -59,7 +59,7 @@ func _expect(condition: bool, message: String) -> void:
 func _finish() -> void:
 	if _failed:
 		push_error("PROJECT ZERO SMOKE TEST FAILED")
-		quit(1)
+		get_tree().quit(1)
 	else:
 		print("PROJECT ZERO SMOKE TEST PASSED")
-		quit(0)
+		get_tree().quit(0)
