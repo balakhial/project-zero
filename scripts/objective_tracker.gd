@@ -1,11 +1,10 @@
 extends CanvasLayer
 class_name ObjectiveTracker
 
-const OBJECTIVE_SCRIPT = preload("res://scripts/objective_definition.gd")
-
 var objective_definitions: Array[ObjectiveDefinition] = []
 var external_states: Dictionary = {}
 var objective_label: Label
+var run_state_override := ""
 
 func configure(definitions: Array[ObjectiveDefinition], gate: Node) -> void:
 	objective_definitions = definitions.duplicate()
@@ -20,9 +19,32 @@ func configure(definitions: Array[ObjectiveDefinition], gate: Node) -> void:
 			set_external_state("open_shutter", bool(gate.get("is_open")))
 	_refresh()
 
+func on_run_state_changed(state: String) -> void:
+	if state == GameManager.STATE_CAUGHT:
+		run_state_override = "SIGNAL LOST  /  RESTARTING"
+	elif state == GameManager.STATE_COMPLETED:
+		run_state_override = GameManager.chapter_title + " COMPLETE  /  YOU ESCAPED"
+	else:
+		run_state_override = ""
+	_refresh()
+
+func is_objective_completed(objective_id: String) -> bool:
+	for definition in objective_definitions:
+		if is_instance_valid(definition) and definition.objective_id == objective_id:
+			return _is_completed(definition)
+	return false
+
 func set_external_state(objective_id: String, completed: bool) -> void:
 	external_states[objective_id] = completed
 	_refresh()
+
+func _is_completed(definition: ObjectiveDefinition) -> bool:
+	for flag_id in definition.required_puzzle_flags:
+		if not GameManager.get_puzzle_flag(flag_id, false):
+			return false
+	if definition.requires_external_state:
+		return bool(external_states.get(definition.objective_id, false))
+	return true
 
 func _on_gate_state_changed(is_open: bool) -> void:
 	set_external_state("open_shutter", is_open)
@@ -41,25 +63,23 @@ func _build_hud() -> void:
 func _refresh() -> void:
 	if not is_instance_valid(objective_label):
 		return
-	var lines := PackedStringArray(["CHAPTER OBJECTIVES"])
-	var all_completed := true
-	for definition in objective_definitions:
-		if not is_instance_valid(definition):
-			continue
-		var completed := true
-		for flag_id in definition.required_puzzle_flags:
-			if not GameManager.get_puzzle_flag(flag_id, false):
-				completed = false
-				break
-		if definition.requires_external_state:
-			completed = completed and bool(external_states.get(definition.objective_id, false))
-		all_completed = all_completed and completed
-		var marker := "[X]" if completed else "[ ]"
-		lines.append("%s  %s" % [marker, definition.title])
-		if not definition.description.is_empty():
-			lines.append("     " + definition.description)
+	var lines := PackedStringArray()
+	if not run_state_override.is_empty():
+		lines.append(run_state_override)
+	else:
+		lines.append("CHAPTER OBJECTIVES")
+		var all_completed := true
+		for definition in objective_definitions:
+			if not is_instance_valid(definition):
+				continue
+			var completed := _is_completed(definition)
+			all_completed = all_completed and completed
+			var marker := "[X]" if completed else "[ ]"
+			lines.append("%s  %s" % [marker, definition.title])
+			if not definition.description.is_empty():
+				lines.append("     " + definition.description)
+		objective_label.add_theme_color_override(
+			"font_color",
+			Color(0.45, 0.78, 0.62) if all_completed and not objective_definitions.is_empty() else Color(0.65, 0.70, 0.67)
+		)
 	objective_label.text = "\n".join(lines)
-	objective_label.add_theme_color_override(
-		"font_color",
-		Color(0.45, 0.78, 0.62) if all_completed and not objective_definitions.is_empty() else Color(0.65, 0.70, 0.67)
-	)
