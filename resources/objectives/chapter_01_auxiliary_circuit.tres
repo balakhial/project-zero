@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ObjectiveDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/objective_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+objective_id = "activate_auxiliary_circuit"
+title = "ACTIVATE AUXILIARY CIRCUIT"
+description = "Supply the secondary systems with power."
+required_puzzle_flags = Array[String](["station_generator_powered", "station_auxiliary_circuit_enabled"])
