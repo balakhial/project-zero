@@ -161,6 +161,7 @@ func _run() -> void:
 		if is_instance_valid(camera_rig):
 			_expect(camera_rig.current, "PlayerCameraRig must become the active gameplay camera")
 			_expect(camera_rig.get("target_actor") == player, "PlayerCameraRig must track its configured actor")
+			_expect(camera_rig.has_method("add_trauma") and camera_rig.has_method("snap_to_target"), "PlayerCameraRig must expose bounded shake and snap controls")
 	_expect(is_instance_valid(guard), "Chapter must create the named StationGuard")
 	_expect(is_instance_valid(guard) and guard.is_in_group("security_guard"), "StationGuard must join the security_guard group")
 	_expect(is_instance_valid(gate), "Chapter must create the security gate")
