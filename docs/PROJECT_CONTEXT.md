@@ -157,3 +157,10 @@ Then open the project in Godot and press F5. The user should report the complete
 - Added `.github/workflows/godot-validation.yml` for pushes and pull requests targeting `main`, plus manual dispatch.
 - CI installs Godot 4.7.2 (non-.NET), runs a headless editor import/script-parse pass, then starts the configured main scene for 120 headless iterations.
 - This is a startup/import smoke test only. It cannot verify rendered lighting, keyboard feel, collision tuning, audio output, or visual quality on the user's Windows/Intel Compatibility-renderer setup.
+
+
+## Chapter integration smoke test — 2026-11-29
+- Security cameras receive stable names (`SecurityCamera_01`, etc.) so chapter tooling and tests can inspect them without depending on child order.
+- Added `tests/smoke_test.gd`, which instantiates the real main scene and verifies player/guard groups, required puzzle nodes, generator-to-breaker power state, camera-to-guard references, and camera circuit state.
+- Updated GitHub Actions to run this integration test after editor import instead of relying only on a timed scene launch.
+- Headless integration checks do not replace manual Windows Compatibility-renderer, input, physics, and visual testing.
