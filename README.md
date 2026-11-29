@@ -120,3 +120,8 @@ The CI pipeline now instantiates the main scene and checks the live chapter obje
 ## Chapter progression and transition flow
 
 Chapter definitions may declare a `next_chapter_id`. The catalog validates that the target exists before a chapter is loaded. When a chapter is completed, the main scene waits for the completion beat, releases the old chapter builder, and loads the registered next chapter while retaining shared main-scene services and global completion records. An empty next-chapter ID marks the current build's final chapter.
+
+
+## Shared interaction contract
+
+All player-usable world objects inherit `Interactable` and implement the same typed API: `can_interact(actor)`, `get_interaction_prompt(actor)`, and `interact(actor)`. The player now discovers and invokes interactables through this contract rather than loosely checking method names. New interaction objects should extend `res://scripts/interactable.gd`.
