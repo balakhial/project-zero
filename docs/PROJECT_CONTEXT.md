@@ -98,3 +98,10 @@ Then open the project in Godot and press F5. If Godot reports an error, provide 
 - `scripts/player.gd` captures impact velocity before `move_and_slide()` resolves the floor collision, then passes the evaluated response to `PlayerVisuals`.
 - `scripts/player_visuals.gd` applies the duration and compression to the procedural pose, keeping rendering independent from impact calculations.
 - Smoke tests cover soft/hard response ordering, zero-impact minimums, upper clamping, non-finite input, and Player component integration.
+
+
+## Cinematic player camera rig
+- `scripts/player_camera_rig.gd` is a reusable Camera2D controller with smoothed velocity look-ahead, vertical framing, crouch-aware composition, and chapter camera limits.
+- `scripts/player.gd` owns the camera node and supplies itself plus the active chapter bounds during configuration; the camera remains a presentation-only observer.
+- `snap_to_target()` provides an explicit snap operation for future respawn and cinematic transitions.
+- Smoke coverage checks the camera rig type, active camera state, and tracked actor reference.
