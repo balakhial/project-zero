@@ -7,13 +7,14 @@ const CROUCH_DETECTION_RANGE := 155.0
 const CATCH_DISTANCE := 34.0
 const GRAVITY := 980.0
 const PERCEPTION_COMPONENT_SCRIPT = preload("res://scripts/perception_component.gd")
+const GUARD_STATE_MACHINE_SCRIPT = preload("res://scripts/guard_state_machine.gd")
 
 var patrol_left := 1510.0
 var patrol_right := 1940.0
 var facing := -1.0
 var player: CharacterBody2D
 var perception: PerceptionComponent
-var state := "patrol"
+var state_machine: GuardStateMachine
 var caught := false
 var visual: Node2D
 var sight_line: Line2D
@@ -27,6 +28,9 @@ func _ready() -> void:
 	collision_layer = 2
 	collision_mask = 1
 	player = get_tree().get_first_node_in_group("player") as CharacterBody2D
+	state_machine = GUARD_STATE_MACHINE_SCRIPT.new() as GuardStateMachine
+	state_machine.name = "GuardStateMachine"
+	add_child(state_machine)
 	perception = PERCEPTION_COMPONENT_SCRIPT.new() as PerceptionComponent
 	perception.name = "PerceptionComponent"
 	add_child(perception)
@@ -112,29 +116,29 @@ func _physics_process(delta: float) -> void:
 	if not is_instance_valid(player):
 		player = get_tree().get_first_node_in_group("player") as CharacterBody2D
 
-	if is_instance_valid(player) and bool(player.get("is_hidden")) and state != "patrol":
-		state = "patrol"
+	if is_instance_valid(player) and bool(player.get("is_hidden")) and state_machine.current_state != GuardStateMachine.PATROL:
+		state_machine.transition_to(GuardStateMachine.PATROL)
 		alert_label.visible = false
 		sight_line.default_color = Color(0.75, 0.18, 0.12, 0.24)
 		velocity.x = 0.0
 
-	if state == "patrol":
+	if state_machine.current_state == GuardStateMachine.PATROL:
 		_patrol()
 		if _can_see_player():
-			state = "chase"
+			state_machine.transition_to(GuardStateMachine.CHASE)
 			alert_label.visible = true
 			sight_line.default_color = Color(0.95, 0.12, 0.08, 0.65)
-	elif state == "investigate":
+	elif state_machine.current_state == GuardStateMachine.INVESTIGATE:
 		if _can_see_player():
-			state = "chase"
+			state_machine.transition_to(GuardStateMachine.CHASE)
 			alert_label.text = "DETECTED  /  RUN"
 			alert_label.visible = true
 			sight_line.default_color = Color(0.95, 0.12, 0.08, 0.65)
 		else:
 			_investigate(delta)
-	elif state == "chase":
+	elif state_machine.current_state == GuardStateMachine.CHASE:
 		if is_instance_valid(player) and player.is_hidden:
-			state = "patrol"
+			state_machine.transition_to(GuardStateMachine.PATROL)
 			alert_label.visible = false
 			sight_line.default_color = Color(0.75, 0.18, 0.12, 0.24)
 			velocity.x = 0.0
@@ -145,14 +149,14 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	_update_facing_visual()
 
-	if state == "chase" and is_instance_valid(player):
+	if state_machine.current_state == GuardStateMachine.CHASE and is_instance_valid(player):
 		if global_position.distance_to(player.global_position) <= CATCH_DISTANCE:
 			_catch_player()
 
 func on_security_alert(last_seen_position: Vector2) -> void:
-	if caught or state == "chase":
+	if caught or state_machine.current_state == GuardStateMachine.CHASE:
 		return
-	state = "investigate"
+	state_machine.transition_to(GuardStateMachine.INVESTIGATE)
 	investigation_target = last_seen_position
 	investigation_time = 5.5
 	alert_label.text = "SECURITY ALERT  /  INVESTIGATING"
@@ -160,14 +164,14 @@ func on_security_alert(last_seen_position: Vector2) -> void:
 	sight_line.default_color = Color(0.95, 0.30, 0.16, 0.62)
 
 func _on_noise_emitted(noise_position: Vector2, loudness: float) -> void:
-	if caught or state == "chase":
+	if caught or state_machine.current_state == GuardStateMachine.CHASE:
 		return
 	if is_instance_valid(player) and player.is_hidden:
 		return
 	if not is_instance_valid(perception) or not perception.can_hear_position(self, noise_position, loudness):
 		return
 
-	state = "investigate"
+	state_machine.transition_to(GuardStateMachine.INVESTIGATE)
 	investigation_target = noise_position
 	investigation_time = 4.0
 	alert_label.text = "HEARD A SOUND"
@@ -178,7 +182,7 @@ func _investigate(delta: float) -> void:
 	investigation_time -= delta
 	var dx := investigation_target.x - global_position.x
 	if absf(dx) <= 18.0 or investigation_time <= 0.0:
-		state = "patrol"
+		state_machine.transition_to(GuardStateMachine.PATROL)
 		alert_label.visible = false
 		sight_line.default_color = Color(0.75, 0.18, 0.12, 0.24)
 		velocity.x = 0.0
@@ -195,7 +199,7 @@ func _patrol() -> void:
 
 func _chase_player() -> void:
 	if not is_instance_valid(player):
-		state = "patrol"
+		state_machine.transition_to(GuardStateMachine.PATROL)
 		return
 	var dx := player.global_position.x - global_position.x
 	if absf(dx) > 5.0:
