@@ -4,6 +4,8 @@ const SPEED := 245.0
 const CROUCH_SPEED := 125.0
 const JUMP_VELOCITY := -410.0
 const PUSH_IMPULSE := 24.0
+const COYOTE_TIME := 0.11
+const JUMP_BUFFER_TIME := 0.13
 
 const PLAYER_VISUAL_SCRIPT = preload("res://scripts/player_visuals.gd")
 
@@ -17,6 +19,8 @@ var active_hide_spot: Node2D
 var _footstep_timer := 0.0
 var _is_pushing := false
 var _just_landed := false
+var _coyote_timer := 0.0
+var _jump_buffer_timer := 0.0
 var _is_mantling := false
 var _mantle_elapsed := 0.0
 var _mantle_duration := 0.30
@@ -89,6 +93,15 @@ func _physics_process(delta: float) -> void:
 			_leave_hide_spot()
 		return
 
+	if is_on_floor():
+		_coyote_timer = COYOTE_TIME
+	else:
+		_coyote_timer = maxf(_coyote_timer - delta, 0.0)
+	if Input.is_action_just_pressed("jump"):
+		_jump_buffer_timer = JUMP_BUFFER_TIME
+	else:
+		_jump_buffer_timer = maxf(_jump_buffer_timer - delta, 0.0)
+
 	_update_interaction_prompt()
 	if Input.is_action_just_pressed("interact") and _interact_with_nearest():
 		return
@@ -101,11 +114,14 @@ func _physics_process(delta: float) -> void:
 
 	_apply_gravity(delta)
 
-	if Input.is_action_just_pressed("jump") and not is_crouching:
-		if _try_start_mantle(direction):
+	if _jump_buffer_timer > 0.0 and not is_crouching:
+		if Input.is_action_just_pressed("jump") and _try_start_mantle(direction):
+			_jump_buffer_timer = 0.0
 			return
-		if is_on_floor():
+		if is_on_floor() or _coyote_timer > 0.0:
 			velocity.y = JUMP_VELOCITY
+			_jump_buffer_timer = 0.0
+			_coyote_timer = 0.0
 
 	var was_on_floor := is_on_floor()
 	move_and_slide()
