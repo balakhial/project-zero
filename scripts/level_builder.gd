@@ -15,6 +15,7 @@ const CIRCUIT_BREAKER_SCRIPT = preload("res://scripts/circuit_breaker.gd")
 const SECURITY_CAMERA_SCRIPT = preload("res://scripts/security_camera.gd")
 const CINEMATIC_DIRECTOR_SCRIPT = preload("res://scripts/cinematic_director.gd")
 const CINEMATIC_TRIGGER_SCRIPT = preload("res://scripts/cinematic_trigger.gd")
+const LIGHTING_DIRECTOR_SCRIPT = preload("res://scripts/lighting_director.gd")
 
 var chapter_definition: ChapterDefinition
 var objective_label: Label
@@ -240,6 +241,11 @@ func _make_atmosphere() -> void:
 	var grade := CanvasModulate.new()
 	grade.color = Color(0.82, 0.88, 0.90)
 	add_child(grade)
+
+	var lighting := Node2D.new()
+	lighting.name = "LightingDirector"
+	lighting.set_script(LIGHTING_DIRECTOR_SCRIPT)
+	add_child(lighting)
 
 func _make_cinematic_director() -> void:
 	cinematic_director = Node.new()
