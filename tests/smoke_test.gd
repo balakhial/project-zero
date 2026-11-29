@@ -98,7 +98,6 @@ func _run() -> void:
 	var airborne_velocity := player_motion.resolve_horizontal_velocity(0.0, 1.0, 245.0, 1.0 / 60.0, false)
 	_expect(airborne_velocity < initial_acceleration, "Air control must be weaker than grounded acceleration")
 	_expect(is_equal_approx(player_motion.resolve_horizontal_velocity(80.0, 1.0, 245.0, 0.0, true), 80.0), "Zero-delta motion updates must preserve velocity")
-	player_motion.free()
 
 	var vertical_motion := PLAYER_VERTICAL_MOTION_MODEL_SCRIPT.new() as PlayerVerticalMotionModel
 	var held_jump_velocity := vertical_motion.resolve_vertical_velocity(-300.0, 980.0, 1.0 / 60.0, true)
@@ -109,7 +108,6 @@ func _run() -> void:
 	_expect(falling_velocity > normal_gravity_velocity, "Falling gravity must be stronger than neutral gravity")
 	_expect(is_equal_approx(vertical_motion.resolve_vertical_velocity(890.0, 980.0, 0.1, true), PlayerVerticalMotionModel.MAX_FALL_SPEED), "Fall speed must respect its terminal-velocity cap")
 	_expect(is_equal_approx(vertical_motion.resolve_vertical_velocity(-200.0, 980.0, 0.0, false), -200.0), "Zero-delta vertical updates must preserve velocity")
-	vertical_motion.free()
 
 	var impact_model := PLAYER_IMPACT_MODEL_SCRIPT.new() as PlayerImpactModel
 	var soft_landing := impact_model.evaluate_landing(80.0)
@@ -119,7 +117,6 @@ func _run() -> void:
 	_expect(is_equal_approx(impact_model.evaluate_landing(0.0).x, PlayerImpactModel.MIN_RECOVERY_DURATION), "Zero-impact landings must use the minimum recovery duration")
 	_expect(is_equal_approx(impact_model.evaluate_landing(900.0).y, PlayerImpactModel.MAX_COMPRESSION), "Landing compression must clamp at the maximum response")
 	_expect(impact_model.evaluate_landing(INF).x > 0.0, "Non-finite landing input must safely resolve to a bounded response")
-	impact_model.free()
 
 	var visuals_test := Node2D.new()
 	visuals_test.set_script(load("res://scripts/player_visuals.gd"))
