@@ -6,7 +6,7 @@ const MAX_VOICES := 8
 var _active_voices: Array[AudioStreamPlayer2D] = []
 
 func _ready() -> void:
-	GameManager.noise_emitted.connect(_on_noise_emitted)
+	EventBus.noise_emitted.connect(_on_noise_emitted)
 
 func _on_noise_emitted(world_position: Vector2, loudness: float) -> void:
 	if not GameManager.is_run_active():
