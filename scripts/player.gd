@@ -10,10 +10,13 @@ const JUMP_BUFFER_TIME := 0.13
 const PLAYER_VISUAL_SCRIPT = preload("res://scripts/player_visuals.gd")
 const PLAYER_MOTION_MODEL_SCRIPT = preload("res://scripts/player_motion_model.gd")
 const PLAYER_VERTICAL_MOTION_MODEL_SCRIPT = preload("res://scripts/player_vertical_motion_model.gd")
+const PLAYER_IMPACT_MODEL_SCRIPT = preload("res://scripts/player_impact_model.gd")
 
 var visuals: Node2D
 var motion_model: PlayerMotionModel
 var vertical_motion_model: PlayerVerticalMotionModel
+var impact_model: PlayerImpactModel
+var _landing_response := Vector2(0.16, 1.0)
 var body_collision: CollisionShape2D
 var body_capsule: CapsuleShape2D
 var is_crouching := false
@@ -39,6 +42,7 @@ func _ready() -> void:
 	collision_mask = 3
 	motion_model = PLAYER_MOTION_MODEL_SCRIPT.new() as PlayerMotionModel
 	vertical_motion_model = PLAYER_VERTICAL_MOTION_MODEL_SCRIPT.new() as PlayerVerticalMotionModel
+	impact_model = PLAYER_IMPACT_MODEL_SCRIPT.new() as PlayerImpactModel
 
 	body_collision = CollisionShape2D.new()
 	body_capsule = CapsuleShape2D.new()
@@ -139,9 +143,12 @@ func _physics_process(delta: float) -> void:
 			_coyote_timer = 0.0
 
 	var was_on_floor := is_on_floor()
+	var landing_impact_speed := maxf(velocity.y, 0.0)
 	move_and_slide()
 	_is_pushing = _push_rigid_bodies(direction)
 	_just_landed = not was_on_floor and is_on_floor()
+	if _just_landed:
+		_landing_response = impact_model.evaluate_landing(landing_impact_speed)
 	_emit_footstep_noise(delta)
 
 func _try_start_mantle(direction: float) -> bool:
@@ -329,5 +336,5 @@ func _push_rigid_bodies(direction: float) -> bool:
 func _process(delta: float) -> void:
 	if absf(velocity.x) > 1.0:
 		visuals.scale.x = signf(velocity.x)
-	visuals.call("update_pose", delta, velocity.x, velocity.y, is_on_floor(), is_crouching, _is_pushing, _just_landed, _is_mantling)
+	visuals.call("update_pose", delta, velocity.x, velocity.y, is_on_floor(), is_crouching, _is_pushing, _just_landed, _is_mantling, _landing_response.x, _landing_response.y)
 	_just_landed = false
