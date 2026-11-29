@@ -17,7 +17,7 @@ var _desired_offset := Vector2.ZERO
 func _ready() -> void:
 	position_smoothing_enabled = true
 	position_smoothing_speed = 5.0
-	_make_current()
+	make_current()
 
 func configure(actor: CharacterBody2D, bounds: Rect2) -> void:
 	target_actor = actor
@@ -28,7 +28,7 @@ func configure(actor: CharacterBody2D, bounds: Rect2) -> void:
 	limit_bottom = int(bounds.end.y)
 	_desired_offset = Vector2.ZERO
 	offset = Vector2.ZERO
-	_make_current()
+	make_current()
 
 func _process(delta: float) -> void:
 	if not is_instance_valid(target_actor) or delta <= 0.0:
@@ -43,5 +43,5 @@ func _process(delta: float) -> void:
 func snap_to_target() -> void:
 	if not is_instance_valid(target_actor):
 		return
-	global_position = target_actor.global_position + BASE_FRAMING
+	position = BASE_FRAMING
 	offset = _desired_offset
