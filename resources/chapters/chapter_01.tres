@@ -1,7 +1,8 @@
-[gd_resource type="Resource" script_class="ChapterDefinition" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="ChapterDefinition" load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/chapter_definition.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/level_builder.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/objective_definition.gd" id="6"]
 [ext_resource type="Resource" path="res://resources/objectives/chapter_01_restore_generator.tres" id="3"]
 [ext_resource type="Resource" path="res://resources/objectives/chapter_01_auxiliary_circuit.tres" id="4"]
 [ext_resource type="Resource" path="res://resources/objectives/chapter_01_open_shutter.tres" id="5"]
@@ -14,7 +15,7 @@ chapter_title = "CHAPTER 01"
 chapter_subtitle = "THE SILENT STATION"
 next_chapter_id = ""
 objective = "OBJECTIVE  /  Restore the generator and auxiliary circuit\nOpen the shutter and reach the exit  |  CROUCH to stay quiet"
-objectives = Array[Resource]([ExtResource("3"), ExtResource("4"), ExtResource("5")])
+objectives = Array[ExtResource("6")]([ExtResource("3"), ExtResource("4"), ExtResource("5")])
 world_size = Vector2(2600, 720)
 floor_y = 690.0
 spawn_position = Vector2(120, 620)
