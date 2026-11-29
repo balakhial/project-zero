@@ -21,11 +21,13 @@ var _climb_blend := 0.0
 var _push_blend := 0.0
 var _push_phase := 0.0
 var _landing_timer := 0.0
+var _landing_duration := 0.16
+var _landing_compression := 1.0
 var _dust_timer := 0.0
 var _dust_side := 1.0
 var _last_step_cycle := -1
 
-func update_pose(delta: float, horizontal_speed: float, vertical_speed: float, grounded: bool, crouched: bool, pushing: bool, landed: bool, climbing: bool = false) -> void:
+func update_pose(delta: float, horizontal_speed: float, vertical_speed: float, grounded: bool, crouched: bool, pushing: bool, landed: bool, climbing: bool = false, landing_duration: float = 0.16, landing_compression: float = 1.0) -> void:
 	var moving := absf(horizontal_speed) > 8.0 and grounded and not pushing
 	if moving:
 		_walk_phase += delta * (7.2 if crouched else 10.2)
@@ -47,7 +49,9 @@ func update_pose(delta: float, horizontal_speed: float, vertical_speed: float, g
 	_push_blend = move_toward(_push_blend, 1.0 if pushing else 0.0, delta * 8.0)
 	_climb_blend = move_toward(_climb_blend, 1.0 if climbing else 0.0, delta * 10.0)
 	if landed:
-		_landing_timer = 0.18
+		_landing_duration = maxf(landing_duration, 0.01)
+		_landing_compression = maxf(landing_compression, 0.0)
+		_landing_timer = _landing_duration
 	else:
 		_landing_timer = maxf(_landing_timer - delta, 0.0)
 	queue_redraw()
@@ -59,7 +63,7 @@ func _draw() -> void:
 	var stride := sin(_walk_phase) * stride_length * _move_blend * (1.0 - _push_blend)
 	var idle_bob := sin(_idle_phase * 2.0) * 0.45 * (1.0 - _move_blend) * (1.0 - crouch)
 	var walk_bob := absf(sin(_walk_phase * 2.0)) * 1.1 * _move_blend * (1.0 - air)
-	var landing_compression := sin((_landing_timer / 0.18) * PI) * 2.2
+	var landing_compression := sin((_landing_timer / _landing_duration) * PI) * _landing_compression
 	var drop := crouch * 10.0 + landing_compression
 	var push_lean := _push_blend * 5.0
 	var brace := sin(_push_phase) * 0.7 * _push_blend
