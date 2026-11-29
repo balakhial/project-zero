@@ -27,6 +27,8 @@ PROJECT ZERO is an original 2D cinematic puzzle-platformer prototype built with 
 - SaveService owns versioned disk serialization and chapter-scoped progress loading; GameManager remains the in-memory source of truth and delegates persistence.
 - Main owns application-level input, pause UI, and shared services. ChapterLifecycle owns chapter validation, builder construction, teardown, and progression. GameManager owns run state; EventBus distributes typed events.
 - Interactable defines the shared typed interaction API inherited by player-usable world objects.
+- GuardStateMachine owns the guard's patrol, investigation, and chase state and validates all state transitions; Enemy consumes that state while retaining movement and capture behavior.
+- PerceptionComponent remains a separate sensing component for directional vision and distance-based hearing.
 
 ## Chapter lifecycle service
 - `ChapterLifecycle` is a main-scene child with an always-processing lifecycle so transition timers are not coupled to chapter pause state.
@@ -52,6 +54,7 @@ PROJECT ZERO is an original 2D cinematic puzzle-platformer prototype built with 
 - Character movement, running, jumping, crouching, procedural animation, coyote time, jump buffering, and early ledge-mantle traversal.
 - Pushable physics crate, pressure plate, animated security shutter, and reusable gate-control requests.
 - Guard patrol, hearing/noise investigation, line-of-sight vision, chase, capture, and retry flow.
+- Reusable GuardStateMachine with validated patrol/investigate/chase transitions, integrated as a child of StationGuard.
 - Hiding cabinets and shared Interactable contract.
 - Checkpoints and persistent chapter-scoped save data.
 - Generator panel, auxiliary circuit breaker, power lamps, and security cameras.
@@ -66,7 +69,7 @@ Chapter 01 currently declares three resources:
 The tracker initializes from current saved puzzle flags and the gate's current state, so persisted progress is reflected when the chapter loads.
 
 ## Validation limits
-The headless CI test checks resource loading, chapter validation, objective registration, the objective tracker's initialization, and core chapter object wiring. It does not validate the Windows renderer, audio output, visual quality, player input feel, collision tuning, or full gameplay. These still require manual testing in Godot 4.7.2 on the user's machine.
+The headless CI test checks resource loading, chapter validation, objective registration, the objective tracker's initialization, guard state-machine transition rules, and core chapter object wiring. It does not validate the Windows renderer, audio output, visual quality, player input feel, collision tuning, or full gameplay. These still require manual testing in Godot 4.7.2 on the user's machine.
 
 ## Collaboration and safe Git workflow
 The user works locally on Windows and expects changes to be committed to GitHub. Fetch current files and SHAs before every edit, use tabs for GDScript indentation, verify changed files after committing, and report actual commit SHAs. Never use destructive Git operations or overwrite local changes.
