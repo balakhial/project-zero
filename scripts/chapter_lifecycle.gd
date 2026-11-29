@@ -4,6 +4,7 @@ extends Node
 ## Main remains responsible for application-level UI and input.
 
 signal chapter_loaded(definition: ChapterDefinition, builder: Node2D)
+signal chapter_unloaded(chapter_id: String)
 signal chapter_load_failed(chapter_id: String, errors: PackedStringArray)
 signal transition_started(from_chapter_id: String, to_chapter_id: String)
 signal transition_finished(chapter_id: String)
@@ -65,11 +66,14 @@ func load_chapter(target_chapter_id: String) -> bool:
 	return true
 
 func unload_current_chapter() -> void:
+	var unloaded_chapter_id := current_definition.chapter_id if is_instance_valid(current_definition) else ""
 	if is_instance_valid(current_builder):
 		current_builder.queue_free()
 		await get_tree().process_frame
 	current_builder = null
 	current_definition = null
+	if not unloaded_chapter_id.is_empty():
+		chapter_unloaded.emit(unloaded_chapter_id)
 
 func _on_run_state_changed(state: String) -> void:
 	if state != GameManager.STATE_COMPLETED or transition_in_progress:
