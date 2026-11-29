@@ -24,6 +24,7 @@ An original 2D cinematic puzzle-platformer prototype built with Godot 4.
 - Reusable cinematic director with chapter title cards, animated letterbox bars, and centralized failure/completion overlays
 - Chapter presentation is isolated from world assembly so future chapters can reuse the same cinematic layer
 - Procedural cinematic lighting: soft overhead light pools, subtle fixture flicker, and a pulsing security-alarm glow
+- Lighting responds to generator and auxiliary-circuit state; main and auxiliary zones illuminate independently
 - Subtle ambient dust particles
 - Central procedural spatial audio director creates subdued positional sounds for player footsteps and moving physics props from gameplay noise events
 
@@ -82,3 +83,7 @@ The current audio layer synthesizes short, spatialized impact tones at runtime f
 
 ## Procedural lighting prototype
 Chapter 01 now creates its overhead light pools and security-alarm glow from GradientTexture2D resources at runtime. The lighting director animates restrained fixture variation and an alarm pulse without external texture assets. Final shadow design, fixture-to-power integration, and in-engine visual tuning remain part of the art pass.
+
+
+### Power-reactive lighting
+The first four overhead pools follow main generator power; the remaining four and the red alarm glow follow the auxiliary circuit. Restoring or disabling either system updates its lighting zone through existing device signals, including saved puzzle state on chapter startup.
