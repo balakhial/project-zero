@@ -66,3 +66,7 @@ Pull the latest changes with `git pull origin main`. Keep commits small and desc
 - Buffered jump input and a short coyote-time window make platforming more forgiving.
 - The player can remain crouched beneath low ceilings; releasing crouch only restores the standing capsule when three upward clearance checks find enough room.
 - Space attempts the ledge-mantle move before a regular jump when appropriate.
+
+
+## Low-clearance traversal test
+The opening stretch now contains a low overhead beam. Hold **C** (or **S / Down**) to crouch and pass beneath it; release crouch after clearing the beam to stand again. The beam is intentionally placed as a traversal tutorial for the crouch-clearance system.
