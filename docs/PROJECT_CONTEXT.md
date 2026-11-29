@@ -28,6 +28,7 @@ The repository's README and current source establish these existing systems:
 - Generator panel, circuit breaker, power lamps, and security cameras.
 - Chapter exit/completion, cinematic director, chapter title presentation, letterbox bars, and failure/completion overlays.
 - Ambient dust particles and environmental presentation.
+- Procedural cinematic lighting director with generated radial GradientTexture2D light pools, subtle overhead fixture flicker, and a pulsing security-alarm glow.
 - Runtime procedural spatial audio prototype driven by the shared GameManager noise signal; currently supplies short generated impact tones for footsteps and moving props.
 - Central GameManager for run state, failure, completion, restart, and save/progress persistence.
 - Pause/resume overlay owned by the main scene; the main input layer and pause UI remain active while gameplay nodes use pausable process mode.
@@ -120,3 +121,11 @@ Then open the project in Godot and press F5. The user should report the complete
 - The director subscribes to `GameManager.noise_emitted`, generates short mono 16-bit WAV tones at runtime, and plays them through positional AudioStreamPlayer2D voices with distance attenuation.
 - Voice count is capped to avoid unbounded node growth; the director is pausable with the gameplay world.
 - Current sound is intentionally a functional placeholder tone, not final authored sound design. Runtime audio playback and GDScript API compatibility still need verification in Godot 4.7.2.
+
+
+## Cinematic lighting — 2026-11-29
+- Added `scripts/lighting_director.gd`, instantiated by `LevelBuilder._make_atmosphere()`.
+- Eight warm-neutral overhead PointLight2D fixtures use generated radial GradientTexture2D textures; fixture energy varies subtly over time.
+- A separate red PointLight2D near the gate/security alarm pulses independently as a visual warning cue.
+- The director is a child of LevelBuilder, so it follows gameplay pause/process lifetime.
+- The implementation uses no external texture assets and disables dynamic shadows for compatibility/performance. Visual balance and GradientTexture2D/PointLight2D runtime behavior must still be checked in Godot 4.7.2 Compatibility renderer.
