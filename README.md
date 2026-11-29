@@ -8,6 +8,7 @@ An original 2D cinematic puzzle-platformer prototype built with Godot 4.
 - Cinematic station blockout with distant tunnel and signage
 - Player movement, jump, crouch, and procedural movement poses
 - Acceleration-based player locomotion with grounded braking/friction and reduced airborne steering through a reusable PlayerMotionModel
+- Variable-height jumping, stronger falling gravity, and capped terminal fall speed through a reusable PlayerVerticalMotionModel
 - Pushable physics crate
 - Pressure plate that opens an animated security shutter
 - Patrol guard with directional vision, line-of-sight checks, chase behavior, and caught/retry loop
@@ -71,6 +72,7 @@ Push the metal crate onto the floor pressure plate to open the security shutter.
 - `scripts/game_manager.gd` — global run state, event publication, and restart flow
 - `scripts/player.gd` — player physics orchestration, traversal, crouch, pushing, and generic interaction discovery
 - `scripts/player_motion_model.gd` — deterministic grounded/airborne acceleration, braking, and friction model
+- `scripts/player_vertical_motion_model.gd` — variable jump-height, fall-arc, and terminal-velocity model
 - `scripts/enemy.gd` — guard movement, patrol/investigation/chase behavior, and capture execution
 - `scripts/guard_state_machine.gd` — validated guard AI states and legal transition rules
 - `scripts/guard_movement_component.gd` — reusable guard locomotion, patrol boundaries, steering, and gravity
@@ -89,7 +91,7 @@ Push the metal crate onto the floor pressure plate to open the security shutter.
 Pull the latest changes with `git pull origin main`. Keep commits small and descriptive.
 
 ## Player locomotion model
-Horizontal movement uses a dedicated deterministic motion model rather than snapping directly to the requested speed. Ground acceleration, direction-reversal braking, release friction, and weaker airborne steering are independently tuned; CharacterBody2D remains responsible for collision resolution. The model is covered by headless smoke tests.
+Horizontal movement uses a dedicated deterministic motion model rather than snapping directly to the requested speed. Ground acceleration, direction-reversal braking, release friction, and weaker airborne steering are independently tuned; CharacterBody2D remains responsible for collision resolution. The horizontal and vertical motion models are covered by headless smoke tests.
 
 ## Traversal improvements
 - Buffered jump input and a short coyote-time window make platforming more forgiving.
