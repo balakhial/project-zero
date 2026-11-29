@@ -205,10 +205,11 @@ func _make_power_lighting() -> void:
 	alarm.call("set_powered", bool(breaker.call("is_circuit_active")))
 	breaker.connect("circuit_changed", Callable(alarm, "set_powered"))
 
-	for camera_position in chapter_definition.security_camera_positions:
+	for index in range(chapter_definition.security_camera_positions.size()):
 		var camera := Node2D.new()
+		camera.name = "SecurityCamera_%02d" % (index + 1)
 		camera.set_script(SECURITY_CAMERA_SCRIPT)
-		camera.position = camera_position
+		camera.position = chapter_definition.security_camera_positions[index]
 		add_child(camera)
 		camera.call("configure", guard, bool(breaker.call("is_circuit_active")))
 		breaker.connect("circuit_changed", Callable(camera, "set_powered"))
