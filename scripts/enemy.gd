@@ -210,6 +210,7 @@ func _can_see_player() -> bool:
 		player,
 		facing,
 		DETECTION_RANGE,
+		CROUCH_DETECTION_RANGE,
 		125.0,
 		Vector2(0.0, -37.0),
 		Vector2(0.0, -27.0),
