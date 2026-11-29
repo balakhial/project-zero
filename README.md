@@ -38,6 +38,7 @@ An original 2D cinematic puzzle-platformer prototype built with Godot 4.
 - **Space** or **W**: Jump
 - **C**, **S**, or **Down**: Crouch / move quietly
 - **E**: Enter or leave a nearby hiding cabinet; operate nearby levers
+- **Esc**: Pause / resume the game
 - **R**: Restart the chapter from the latest saved checkpoint
 
 ## First chapter
