@@ -143,7 +143,7 @@ func _run() -> void:
 	if is_instance_valid(lifecycle):
 		_expect(lifecycle.get("current_definition") == CHAPTER, "ChapterLifecycle must own the active chapter definition")
 		_expect(lifecycle.has_signal("chapter_loaded") and lifecycle.has_signal("chapter_unloaded") and lifecycle.has_signal("chapter_load_failed"), "ChapterLifecycle must expose chapter lifecycle signals")
-		_expect(lifecycle.has_method("load_chapter") and lifecycle.has_method("unload_current_chapter"), "ChapterLifecycle must expose load and unload operations")
+		_expect(lifecycle.has_method("load_chapter") and lifecycle.has_method("unload_current_chapter"), "ChapterLifecycle must expose chapter load and unload operations")
 	var builder := lifecycle.get_node_or_null("LevelBuilder") if is_instance_valid(lifecycle) else null
 	_expect(is_instance_valid(builder), "Main scene must create LevelBuilder")
 	_expect(main.get("level_builder") == builder, "Main must mirror the active builder supplied by ChapterLifecycle")
@@ -168,7 +168,7 @@ func _run() -> void:
 		var camera_rig := player.get_node_or_null("PlayerCameraRig")
 		_expect(is_instance_valid(camera_rig) and camera_rig is PlayerCameraRig, "Player must own a dedicated PlayerCameraRig")
 		if is_instance_valid(camera_rig):
-			_expect(camera_rig.current, "PlayerCameraRig must become the active gameplay camera")
+			_expect(camera_rig.is_current(), "PlayerCameraRig must become the active gameplay camera")
 			_expect(camera_rig.get("target_actor") == player, "PlayerCameraRig must track its configured actor")
 			_expect(camera_rig.has_method("add_trauma") and camera_rig.has_method("snap_to_target"), "PlayerCameraRig must expose bounded shake and snap controls")
 	_expect(is_instance_valid(guard), "Chapter must create the named StationGuard")
