@@ -5,19 +5,16 @@ extends Node2D
 @export var sweep_speed := 0.72
 
 var powered := false
-var guard: Node
 var player: CharacterBody2D
 var _clock := 0.0
 var _alert_cooldown := 0.0
 var _base_angle := PI * 0.5
 
 func _ready() -> void:
-	guard = get_tree().get_first_node_in_group("security_guard")
 	player = get_tree().get_first_node_in_group("player") as CharacterBody2D
 	queue_redraw()
 
-func configure(target_guard: Node, initial_power: bool) -> void:
-	guard = target_guard
+func configure(initial_power: bool) -> void:
 	set_powered(initial_power)
 
 func set_powered(value: bool) -> void:
@@ -28,8 +25,6 @@ func _process(delta: float) -> void:
 	_clock += delta
 	_alert_cooldown = maxf(_alert_cooldown - delta, 0.0)
 	rotation = _base_angle + sin(_clock * sweep_speed) * sweep_angle
-	if not is_instance_valid(guard):
-		guard = get_tree().get_first_node_in_group("security_guard")
 	if powered and _alert_cooldown <= 0.0:
 		_scan_for_player()
 	queue_redraw()
@@ -59,8 +54,7 @@ func _scan_for_player() -> void:
 		return
 
 	_alert_cooldown = 2.2
-	if is_instance_valid(guard) and guard.has_method("on_security_alert"):
-		guard.call("on_security_alert", player.global_position)
+	EventBus.publish_security_alert(player.global_position)
 
 func _draw() -> void:
 	var housing := Color(0.055, 0.075, 0.08)
