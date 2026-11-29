@@ -20,6 +20,7 @@ func _ready() -> void:
 	chapter_lifecycle.set_script(CHAPTER_LIFECYCLE_SCRIPT)
 	add_child(chapter_lifecycle)
 	chapter_lifecycle.chapter_loaded.connect(_on_chapter_loaded)
+	chapter_lifecycle.chapter_unloaded.connect(_on_chapter_unloaded)
 	if not _load_chapter(DEFAULT_CHAPTER_ID):
 		return
 	audio_director = Node.new()
@@ -39,6 +40,11 @@ func _load_chapter(target_chapter_id: String) -> bool:
 func _on_chapter_loaded(definition: ChapterDefinition, builder: Node2D) -> void:
 	chapter_definition = definition
 	level_builder = builder
+
+func _on_chapter_unloaded(chapter_id: String) -> void:
+	if is_instance_valid(chapter_definition) and chapter_definition.chapter_id == chapter_id:
+		chapter_definition = null
+		level_builder = null
 
 func _setup_input() -> void:
 	_bind_key("move_left", KEY_A)
