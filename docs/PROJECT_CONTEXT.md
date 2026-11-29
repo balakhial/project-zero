@@ -173,3 +173,11 @@ Then open the project in Godot and press F5. The user should report the complete
 - Refactored `main.gd` to resolve the requested chapter ID through ChapterCatalog, validate the resource, configure GameManager, and instantiate the declared builder.
 - Chapter 01 explicitly assigns the existing station LevelBuilder. The current content remains unchanged; this is a foundation for distinct future chapter builders, not a Chapter 02 implementation.
 - Expanded the headless integration test to cover catalog lookup, unknown IDs, definition validation, and active chapter selection.
+
+
+## Chapter progression — 2026-11-29
+- Added ChapterCatalog validation for next-chapter references. Unknown IDs and self-transitions are rejected before loading.
+- Main scene now supports chapter completion flow: after the completion beat, it disposes of the active chapter builder and loads the registered next chapter through the same validated loader.
+- Shared main-scene services (audio director, pause layer, input bindings) remain alive across transitions; GameManager reloads chapter-scoped checkpoint and puzzle data when the chapter ID changes.
+- An empty next-chapter ID is an explicit end-of-build marker. Chapter 01 currently has no next chapter, so its existing completion behavior remains unchanged.
+- Integration smoke test checks valid and invalid next-chapter references.
