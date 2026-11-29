@@ -45,20 +45,61 @@ func validate_definition() -> PackedStringArray:
 		errors.append("Chapter ID cannot be empty.")
 	if chapter_title.strip_edges().is_empty():
 		errors.append("Chapter title cannot be empty.")
-	if world_size.x <= 0.0 or world_size.y <= 0.0:
-		errors.append("World size must be positive.")
+	if world_size.x <= 0.0 or world_size.y <= 0.0 or not world_size.is_finite():
+		errors.append("World size must be finite and positive.")
+		return errors
+
+	var world_rect := Rect2(Vector2.ZERO, world_size)
 	if save_bounds.size.x <= 0.0 or save_bounds.size.y <= 0.0:
 		errors.append("Save bounds must have a positive size.")
+	elif not world_rect.encloses(save_bounds):
+		errors.append("Save bounds must remain inside world bounds.")
 	if camera_bounds.size.x <= 0.0 or camera_bounds.size.y <= 0.0:
 		errors.append("Camera bounds must have a positive size.")
+	elif not world_rect.encloses(camera_bounds):
+		errors.append("Camera bounds must remain inside world bounds.")
+	if not world_rect.has_point(spawn_position):
+		errors.append("Spawn position must be inside world bounds.")
 	if not save_bounds.has_point(spawn_position):
 		errors.append("Spawn position must be inside save bounds.")
-	if not Rect2(Vector2.ZERO, world_size).has_point(exit_position):
+	if not world_rect.has_point(exit_position):
 		errors.append("Exit position must be inside world bounds.")
+	if floor_y <= 0.0 or floor_y > world_size.y:
+		errors.append("Floor height must be inside world bounds.")
 	if builder_script == null:
 		errors.append("A chapter builder script must be assigned.")
 	if next_chapter_id == chapter_id:
 		errors.append("A chapter cannot point to itself as its next chapter.")
+
+	_validate_world_position(errors, "Crate", crate_position, world_rect)
+	_validate_world_position(errors, "Gate", gate_position, world_rect)
+	_validate_world_position(errors, "Pressure plate", pressure_plate_position, world_rect)
+	_validate_world_position(errors, "Checkpoint", checkpoint_position, world_rect)
+	_validate_world_position(errors, "Lever", lever_position, world_rect)
+	_validate_world_position(errors, "Generator panel", generator_panel_position, world_rect)
+	_validate_world_position(errors, "Circuit breaker", circuit_breaker_position, world_rect)
+	_validate_world_position(errors, "Power alarm", power_alarm_position, world_rect)
+	_validate_world_position(errors, "Enemy", enemy_position, world_rect)
+	_validate_world_position(errors, "Cinematic trigger", cinematic_trigger_position, world_rect)
+	_validate_world_position(errors, "Cinematic focus", cinematic_focus_position, world_rect)
+
+	for lamp_position in power_lamp_positions:
+		_validate_world_position(errors, "Power lamp", lamp_position, world_rect)
+	for camera_position in security_camera_positions:
+		_validate_world_position(errors, "Security camera", camera_position, world_rect)
+	for hide_position in hide_spot_positions:
+		_validate_world_position(errors, "Hiding spot", hide_position, world_rect)
+
+	if cinematic_camera_zoom.x <= 0.0 or cinematic_camera_zoom.y <= 0.0:
+		errors.append("Cinematic camera zoom values must be positive.")
+	if cinematic_pan_duration < 0.0 or cinematic_hold_duration < 0.0:
+		errors.append("Cinematic pan and hold durations cannot be negative.")
+	if cinematic_trigger_radius <= 0.0:
+		errors.append("Cinematic trigger radius must be positive.")
+	if cinematic_reveal_noise < 0.0:
+		errors.append("Cinematic reveal noise cannot be negative.")
+	if cinematic_once_flag.strip_edges().is_empty():
+		errors.append("Cinematic one-shot flag cannot be empty.")
 
 	var objective_ids: Dictionary = {}
 	for objective_definition in objectives:
@@ -71,3 +112,7 @@ func validate_definition() -> PackedStringArray:
 			errors.append("Duplicate objective ID '%s'." % objective_definition.objective_id)
 		objective_ids[objective_definition.objective_id] = true
 	return errors
+
+func _validate_world_position(errors: PackedStringArray, label: String, position: Vector2, world_rect: Rect2) -> void:
+	if not position.is_finite() or not world_rect.has_point(position):
+		errors.append("%s position must be finite and inside world bounds." % label)
