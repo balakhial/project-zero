@@ -6,6 +6,7 @@ config/name="PROJECT ZERO"
 run/main_scene="res://scenes/main.tscn"
 
 [autoload]
+EventBus="*res://scripts/event_bus.gd"
 GameManager="*res://scripts/game_manager.gd"
 
 [display]
