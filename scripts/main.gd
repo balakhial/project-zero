@@ -2,10 +2,12 @@ extends Node2D
 
 const LEVEL_BUILDER_SCRIPT = preload("res://scripts/level_builder.gd")
 const CHAPTER_CONFIG = preload("res://resources/chapters/chapter_01.tres")
+const AUDIO_DIRECTOR_SCRIPT = preload("res://scripts/audio_director.gd")
 
 var level_builder: Node2D
 var pause_layer: CanvasLayer
 var pause_overlay: Control
+var audio_director: Node
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -18,6 +20,11 @@ func _ready() -> void:
 	level_builder.set_script(LEVEL_BUILDER_SCRIPT)
 	add_child(level_builder)
 	level_builder.call("build", CHAPTER_CONFIG)
+	audio_director = Node.new()
+	audio_director.name = "AudioDirector"
+	audio_director.process_mode = Node.PROCESS_MODE_PAUSABLE
+	audio_director.set_script(AUDIO_DIRECTOR_SCRIPT)
+	add_child(audio_director)
 	_build_pause_menu()
 	GameManager.run_state_changed.connect(_on_run_state_changed)
 
