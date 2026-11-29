@@ -10,9 +10,13 @@ const VERTICAL_LOOKAHEAD := 0.105
 const MAX_VERTICAL_LOOKAHEAD := 38.0
 const CROUCH_FRAMING_OFFSET := 12.0
 const OFFSET_RESPONSE := 4.5
+const SHAKE_DECAY := 2.8
+const SHAKE_AMPLITUDE := 8.0
 
 var target_actor: CharacterBody2D
 var _desired_offset := Vector2.ZERO
+var _trauma := 0.0
+var _shake_clock := 0.0
 
 func _ready() -> void:
 	position_smoothing_enabled = true
@@ -38,7 +42,17 @@ func _process(delta: float) -> void:
 	var crouch_offset := CROUCH_FRAMING_OFFSET if target_actor.get("is_crouching") else 0.0
 	_desired_offset = Vector2(horizontal_lead, vertical_lead + crouch_offset)
 	var blend := 1.0 - exp(-OFFSET_RESPONSE * delta)
-	offset = offset.lerp(_desired_offset, blend)
+	var framing_offset := offset.lerp(_desired_offset, blend)
+	_trauma = move_toward(_trauma, 0.0, SHAKE_DECAY * delta)
+	_shake_clock += delta * 31.0
+	var shake_strength := _trauma * _trauma * SHAKE_AMPLITUDE
+	var shake_offset := Vector2(sin(_shake_clock * 1.71), cos(_shake_clock * 2.13)) * shake_strength
+	offset = framing_offset + shake_offset
+
+func add_trauma(amount: float) -> void:
+	if is_nan(amount) or is_inf(amount):
+		return
+	_trauma = clampf(_trauma + maxf(amount, 0.0), 0.0, 1.0)
 
 func snap_to_target() -> void:
 	if not is_instance_valid(target_actor):
