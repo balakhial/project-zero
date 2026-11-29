@@ -122,10 +122,6 @@ func _set_paused(paused: bool) -> void:
 		return
 	get_tree().paused = paused
 	pause_overlay.visible = paused
-	if paused:
-		Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
-	else:
-		Input.set_mouse_mode(Input.MOUSE_MODE_HIDDEN)
 
 func _restart_chapter() -> void:
 	get_tree().paused = false
