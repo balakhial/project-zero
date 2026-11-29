@@ -41,8 +41,10 @@ The repository's README and current source establish these existing systems:
 The latest source change adds an early ledge-mantle implementation:
 - Space attempts a mantle before a normal grounded jump when the character is not crouching.
 - The player casts a vertical ray in front of the character and checks for an upward-facing ledge within a height range of 20–132 pixels.
+- Before committing to the mantle, a horizontal ray now verifies a vertical face beneath the ledge top and checks that its normal faces against the player's travel direction. This reduces false positives from flat floor surfaces.
 - A capsule clearance query checks the target position.
 - During a 0.30-second smoothstep movement, the player collision shape is temporarily disabled and then restored.
+- If the run becomes inactive or a cinematic lock is applied during the mantle, the move is cancelled, the player returns to the starting position, and collision is restored.
 - The visual script receives a climbing flag and blends the arms/upper body into a climbing pose.
 - A GDScript type-inference error involving the ray hit dictionary was fixed by explicitly typing the ledge position and height.
 - Jump buffering (0.13 seconds) and coyote time (0.11 seconds) have been added to make jumps more forgiving.
