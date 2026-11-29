@@ -23,6 +23,7 @@ An original 2D cinematic puzzle-platformer prototype built with Godot 4.
 - Central GameManager autoload for run state, failure, completion, restart, and progress persistence
 - Reusable cinematic director with chapter title cards, animated letterbox bars, and centralized failure/completion overlays
 - Chapter presentation is isolated from world assembly so future chapters can reuse the same cinematic layer
+- Procedural cinematic lighting: soft overhead light pools, subtle fixture flicker, and a pulsing security-alarm glow
 - Subtle ambient dust particles
 - Central procedural spatial audio director creates subdued positional sounds for player footsteps and moving physics props from gameplay noise events
 
@@ -77,3 +78,7 @@ The opening stretch now contains a low overhead beam. Hold **C** (or **S / Down*
 
 ## Audio prototype
 The current audio layer synthesizes short, spatialized impact tones at runtime for footsteps and moving props. It uses no external audio assets yet; dedicated original ambience, footsteps, machinery, and guard sounds remain a later content pass.
+
+
+## Procedural lighting prototype
+Chapter 01 now creates its overhead light pools and security-alarm glow from GradientTexture2D resources at runtime. The lighting director animates restrained fixture variation and an alarm pulse without external texture assets. Final shadow design, fixture-to-power integration, and in-engine visual tuning remain part of the art pass.
