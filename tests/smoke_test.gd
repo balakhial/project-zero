@@ -24,6 +24,9 @@ func _run() -> void:
 		_expect(is_instance_valid(objective), "Every chapter objective resource must load")
 		if is_instance_valid(objective):
 			_expect(objective.validate_definition().is_empty(), "Every chapter objective must pass validation")
+	_expect(is_instance_valid(EventBus), "EventBus autoload must be registered")
+	_expect(EventBus.has_signal("noise_emitted") and EventBus.has_signal("security_alert"), "EventBus must expose shared gameplay event contracts")
+	_expect(EventBus.has_method("publish_noise") and EventBus.has_method("publish_security_alert"), "EventBus must expose validated publisher methods")
 	_expect(load("res://scripts/interactable.gd") != null, "Shared Interactable contract must be available")
 	_expect(load("res://scripts/objective_tracker.gd") != null, "Reusable ObjectiveTracker must be available")
 
@@ -76,12 +79,23 @@ func _run() -> void:
 		_expect(is_instance_valid(camera), "Chapter must create %s" % camera_name)
 		if is_instance_valid(camera):
 			camera_count += 1
-			_expect(camera.get("guard") == guard, "%s must reference StationGuard" % camera_name)
+			_expect(not _has_property(camera, &"guard"), "%s must not hold a direct guard dependency" % camera_name)
 			if is_instance_valid(breaker):
 				_expect(bool(camera.get("powered")) == bool(breaker.call("is_circuit_active")), "%s must inherit auxiliary-circuit power" % camera_name)
 
 	_expect(camera_count == CHAPTER.security_camera_positions.size(), "All configured security cameras must be instantiated")
+	if is_instance_valid(guard):
+		_expect(EventBus.security_alert.is_connected(Callable(guard, "on_security_alert")), "StationGuard must receive security-camera alerts through EventBus")
+		_expect(EventBus.noise_emitted.is_connected(Callable(guard, "_on_noise_emitted")), "StationGuard must receive hearing events through EventBus")
+	var audio_director := main.get_node_or_null("AudioDirector")
+	_expect(is_instance_valid(audio_director) and EventBus.noise_emitted.is_connected(Callable(audio_director, "_on_noise_emitted")), "AudioDirector must receive world-noise events through EventBus")
 	_finish()
+
+func _has_property(target: Object, property_name: StringName) -> bool:
+	for property in target.get_property_list():
+		if StringName(property.name) == property_name:
+			return true
+	return false
 
 func _expect(condition: bool, message: String) -> void:
 	if condition:
