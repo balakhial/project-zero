@@ -19,6 +19,7 @@ func _run() -> void:
 	invalid_next.next_chapter_id = "missing_chapter"
 	_expect(not CHAPTER_CATALOG_SCRIPT.validate_next_chapter(invalid_next).is_empty(), "Catalog must reject unregistered next chapters")
 	_expect(CHAPTER.builder_script != null, "Chapter 01 must declare its builder script")
+	_expect(load("res://scripts/interactable.gd") != null, "Shared Interactable contract must be available")
 
 	var main := MAIN_SCENE.instantiate()
 	add_child(main)
@@ -44,6 +45,9 @@ func _run() -> void:
 	_expect(is_instance_valid(gate), "Chapter must create the security gate")
 	_expect(is_instance_valid(generator), "Chapter must create the generator panel")
 	_expect(is_instance_valid(breaker), "Chapter must create the auxiliary circuit breaker")
+	for interactable in get_tree().get_nodes_in_group("interactable"):
+		_expect(interactable is Interactable, "Every registered interactable must implement the shared Interactable contract")
+		_expect(interactable.has_method("can_interact") and interactable.has_method("get_interaction_prompt") and interactable.has_method("interact"), "Interactables must expose the complete interaction contract")
 
 	if is_instance_valid(generator) and is_instance_valid(breaker):
 		_expect(bool(breaker.get("supply_available")) == bool(generator.call("is_power_available")), "Auxiliary breaker must receive generator power state")
