@@ -9,9 +9,11 @@ const JUMP_BUFFER_TIME := 0.13
 
 const PLAYER_VISUAL_SCRIPT = preload("res://scripts/player_visuals.gd")
 const PLAYER_MOTION_MODEL_SCRIPT = preload("res://scripts/player_motion_model.gd")
+const PLAYER_VERTICAL_MOTION_MODEL_SCRIPT = preload("res://scripts/player_vertical_motion_model.gd")
 
 var visuals: Node2D
 var motion_model: PlayerMotionModel
+var vertical_motion_model: PlayerVerticalMotionModel
 var body_collision: CollisionShape2D
 var body_capsule: CapsuleShape2D
 var is_crouching := false
@@ -36,6 +38,7 @@ func _ready() -> void:
 	add_to_group("player")
 	collision_mask = 3
 	motion_model = PLAYER_MOTION_MODEL_SCRIPT.new() as PlayerMotionModel
+	vertical_motion_model = PLAYER_VERTICAL_MOTION_MODEL_SCRIPT.new() as PlayerVerticalMotionModel
 
 	body_collision = CollisionShape2D.new()
 	body_capsule = CapsuleShape2D.new()
@@ -276,7 +279,12 @@ func set_hidden_state(hidden: bool, spot: Node2D = null) -> void:
 
 func _apply_gravity(delta: float) -> void:
 	if not is_on_floor():
-		velocity.y += get_gravity().y * delta
+		velocity.y = vertical_motion_model.resolve_vertical_velocity(
+			velocity.y,
+			get_gravity().y,
+			delta,
+			Input.is_action_pressed("jump")
+		)
 	elif velocity.y > 0.0:
 		velocity.y = 0.0
 
