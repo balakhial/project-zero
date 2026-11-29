@@ -52,12 +52,14 @@ func _run() -> void:
 	_expect(load("res://scripts/player_vertical_motion_model.gd") != null, "Reusable PlayerVerticalMotionModel script must be available")
 	_expect(load("res://scripts/player_impact_model.gd") != null, "Reusable PlayerImpactModel script must be available")
 	_expect(load("res://scripts/player_camera_rig.gd") != null, "Reusable PlayerCameraRig script must be available")
+	_expect(load("res://scripts/cinematic_director.gd") != null, "Reusable CinematicDirector script must be available")
 	var state_machine := GUARD_STATE_MACHINE_SCRIPT.new() as GuardStateMachine
 	_expect(state_machine.current_state == GuardStateMachine.PATROL, "GuardStateMachine must initialize in patrol state")
 	_expect(state_machine.transition_to(GuardStateMachine.INVESTIGATE), "GuardStateMachine must allow patrol-to-investigate")
 	_expect(state_machine.transition_to(GuardStateMachine.CHASE), "GuardStateMachine must allow investigate-to-chase")
-	_expect(not state_machine.transition_to(GuardStateMachine.INVESTIGATE), "GuardStateMachine must reject chase-to-investigate")
-	_expect(state_machine.current_state == GuardStateMachine.CHASE, "Rejected transitions must preserve the current guard state")
+	_expect(not state_machine.can_transition_to(GuardStateMachine.INVESTIGATE), "GuardStateMachine must reject chase-to-investigate")
+	_expect(state_machine.current_state == GuardStateMachine.CHASE, "Rejected transition queries must preserve the current guard state")
+	state_machine.free()
 	_expect(state_machine.transition_to(GuardStateMachine.PATROL), "GuardStateMachine must allow chase-to-patrol")
 	var movement_test_actor := CharacterBody2D.new()
 	var movement_test := GUARD_MOVEMENT_COMPONENT_SCRIPT.new() as GuardMovementComponent
@@ -171,6 +173,10 @@ func _run() -> void:
 			_expect(camera_rig.is_current(), "PlayerCameraRig must become the active gameplay camera")
 			_expect(camera_rig.get("target_actor") == player, "PlayerCameraRig must track its configured actor")
 			_expect(camera_rig.has_method("add_trauma") and camera_rig.has_method("snap_to_target"), "PlayerCameraRig must expose bounded shake and snap controls")
+			var cinematic_director := builder.get_node_or_null("CinematicDirector")
+			_expect(is_instance_valid(cinematic_director) and cinematic_director.has_method("get_actor_camera"), "CinematicDirector must resolve the player's dedicated camera rig")
+			if is_instance_valid(cinematic_director):
+				_expect(cinematic_director.call("get_actor_camera", player) == camera_rig, "CinematicDirector must target the active PlayerCameraRig")
 	_expect(is_instance_valid(guard), "Chapter must create the named StationGuard")
 	_expect(is_instance_valid(guard) and guard.is_in_group("security_guard"), "StationGuard must join the security_guard group")
 	_expect(is_instance_valid(gate), "Chapter must create the security gate")
@@ -221,6 +227,8 @@ func _run() -> void:
 	_expect(lifecycle.get("current_builder") == null and lifecycle.get("current_definition") == null, "Unloading a chapter must clear lifecycle ownership")
 	_expect(main.get("level_builder") == null and main.get("chapter_definition") == null, "Main must clear mirrored chapter references after unload")
 	_expect(lifecycle.get_child_count() == 0, "Unloading a chapter must dispose of its builder node")
+	main.queue_free()
+	await get_tree().process_frame
 	_finish()
 
 func _watchdog() -> void:
