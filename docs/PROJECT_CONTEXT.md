@@ -129,3 +129,11 @@ Then open the project in Godot and press F5. The user should report the complete
 - A separate red PointLight2D near the gate/security alarm pulses independently as a visual warning cue.
 - The director is a child of LevelBuilder, so it follows gameplay pause/process lifetime.
 - The implementation uses no external texture assets and disables dynamic shadows for compatibility/performance. Visual balance and GradientTexture2D/PointLight2D runtime behavior must still be checked in Godot 4.7.2 Compatibility renderer.
+
+
+## Power-reactive lighting — 2026-11-29
+- `LightingDirector.configure(generator, breaker)` subscribes to the existing `power_changed` and `circuit_changed` signals.
+- The first four overhead PointLight2D fixtures follow generator power; the final four follow the auxiliary circuit state.
+- The red alarm glow only pulses while the auxiliary circuit is active.
+- Initial state is read from the devices at setup, so persisted generator/circuit puzzle flags are reflected without waiting for another interaction.
+- This keeps the lighting system decoupled from puzzle implementation: it observes public signals and does not mutate power devices.
