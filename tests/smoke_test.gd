@@ -53,6 +53,7 @@ func _run() -> void:
 	_expect(load("res://scripts/player_impact_model.gd") != null, "Reusable PlayerImpactModel script must be available")
 	_expect(load("res://scripts/player_camera_rig.gd") != null, "Reusable PlayerCameraRig script must be available")
 	_expect(load("res://scripts/cinematic_director.gd") != null, "Reusable CinematicDirector script must be available")
+	_expect(load("res://scripts/station_depth_layer.gd") != null, "Reusable StationDepthLayer script must be available")
 	var state_machine := GUARD_STATE_MACHINE_SCRIPT.new() as GuardStateMachine
 	_expect(state_machine.current_state == GuardStateMachine.PATROL, "GuardStateMachine must initialize in patrol state")
 	_expect(state_machine.transition_to(GuardStateMachine.INVESTIGATE), "GuardStateMachine must allow patrol-to-investigate")
@@ -156,6 +157,11 @@ func _run() -> void:
 		return
 
 	var player := get_tree().get_first_node_in_group("player")
+	var depth_layer := builder.get_node_or_null("StationDepthLayer")
+	_expect(is_instance_valid(depth_layer) and depth_layer is Parallax2D, "Chapter must create its layered parallax station backdrop")
+	if is_instance_valid(depth_layer):
+		_expect(is_equal_approx(depth_layer.scroll_scale.x, 0.28), "Station backdrop must scroll at a slower parallax rate than gameplay")
+		_expect(is_equal_approx(depth_layer.repeat_size.x, CHAPTER.world_size.x), "Station backdrop must repeat across the chapter world width")
 	var guard := builder.get_node_or_null("StationGuard")
 	var gate := builder.get_node_or_null("Gate")
 	var generator := builder.get_node_or_null("GeneratorPanel")
