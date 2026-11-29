@@ -28,6 +28,7 @@ The repository's README and current source establish these existing systems:
 - Generator panel, circuit breaker, power lamps, and security cameras.
 - Chapter exit/completion, cinematic director, chapter title presentation, letterbox bars, and failure/completion overlays.
 - Ambient dust particles and environmental presentation.
+- Runtime procedural spatial audio prototype driven by the shared GameManager noise signal; currently supplies short generated impact tones for footsteps and moving props.
 - Central GameManager for run state, failure, completion, restart, and save/progress persistence.
 - Pause/resume overlay owned by the main scene; the main input layer and pause UI remain active while gameplay nodes use pausable process mode.
 
@@ -112,3 +113,10 @@ Then open the project in Godot and press F5. The user should report the complete
 - The overlay provides Resume and Restart Checkpoint actions; R remains available as a restart shortcut.
 - Main scene input and pause UI use always-process mode, while the level builder and its gameplay descendants use pausable mode so physics, enemies, and cinematics freeze together.
 - Pause behavior is committed but still requires runtime verification in the user's Godot build.
+
+
+## Audio architecture — 2026-11-29
+- Added `scripts/audio_director.gd` as a scene-owned service, not an autoload, so its lifetime follows the active chapter.
+- The director subscribes to `GameManager.noise_emitted`, generates short mono 16-bit WAV tones at runtime, and plays them through positional AudioStreamPlayer2D voices with distance attenuation.
+- Voice count is capped to avoid unbounded node growth; the director is pausable with the gameplay world.
+- Current sound is intentionally a functional placeholder tone, not final authored sound design. Runtime audio playback and GDScript API compatibility still need verification in Godot 4.7.2.
