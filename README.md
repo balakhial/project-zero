@@ -96,3 +96,8 @@ The chapter HUD now reads the persisted generator and auxiliary-circuit flags an
 
 ### Security-camera initialization
 Security cameras are now created after the station guard, so each camera receives the live guard reference during setup instead of relying on its later fallback lookup. Their power state remains driven by the auxiliary circuit.
+
+
+## Automated Godot validation
+
+GitHub Actions runs a validation workflow on pushes and pull requests targeting `main`. It installs Godot 4.7.2, imports the project and parses editor-visible resources in headless mode, then launches the main scene for a short headless startup smoke test. This catches many parse, resource-loading, and startup errors before changes are merged; it does not replace visual, input, physics, or full gameplay testing on the target Windows machine.
