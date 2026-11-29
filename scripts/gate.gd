@@ -1,5 +1,7 @@
 extends Node2D
 
+signal open_state_changed(is_open: bool)
+
 var gate_collision: CollisionShape2D
 var gate_visual: ColorRect
 var animation: Tween
@@ -42,6 +44,7 @@ func set_open(value: bool, source: StringName = &"default") -> void:
 	if is_open == requested_open:
 		return
 	is_open = requested_open
+	open_state_changed.emit(is_open)
 	if animation and animation.is_running():
 		animation.kill()
 
