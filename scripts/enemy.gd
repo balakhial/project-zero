@@ -9,6 +9,7 @@ const GRAVITY := 980.0
 const PERCEPTION_COMPONENT_SCRIPT = preload("res://scripts/perception_component.gd")
 const GUARD_STATE_MACHINE_SCRIPT = preload("res://scripts/guard_state_machine.gd")
 const GUARD_MOVEMENT_COMPONENT_SCRIPT = preload("res://scripts/guard_movement_component.gd")
+const GUARD_ALERT_PRESENTER_SCRIPT = preload("res://scripts/guard_alert_presenter.gd")
 
 var movement: GuardMovementComponent
 var player: CharacterBody2D
@@ -16,8 +17,7 @@ var perception: PerceptionComponent
 var state_machine: GuardStateMachine
 var caught := false
 var visual: Node2D
-var sight_line: Line2D
-var alert_label: Label
+var alert_presenter: GuardAlertPresenter
 var investigation_target := Vector2.ZERO
 var investigation_time := 0.0
 
@@ -52,22 +52,10 @@ func _ready() -> void:
 	add_child(visual)
 	_build_visual()
 
-	var alert_layer := CanvasLayer.new()
-	add_child(alert_layer)
-	alert_label = Label.new()
-	alert_label.text = "DETECTED  /  RUN"
-	alert_label.visible = false
-	alert_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	alert_label.position = Vector2(-150, 70)
-	alert_label.add_theme_font_size_override("font_size", 22)
-	alert_label.add_theme_color_override("font_color", Color(0.9, 0.22, 0.16))
-	alert_layer.add_child(alert_label)
-
-	sight_line = Line2D.new()
-	sight_line.width = 2.0
-	sight_line.default_color = Color(0.75, 0.18, 0.12, 0.24)
-	sight_line.points = PackedVector2Array([Vector2(0, -36), Vector2(DETECTION_RANGE, -36)])
-	visual.add_child(sight_line)
+	alert_presenter = GUARD_ALERT_PRESENTER_SCRIPT.new() as GuardAlertPresenter
+	alert_presenter.name = "GuardAlertPresenter"
+	add_child(alert_presenter)
+	alert_presenter.configure(visual, DETECTION_RANGE)
 	_update_facing_visual()
 
 func _build_visual() -> void:
@@ -121,29 +109,24 @@ func _physics_process(delta: float) -> void:
 
 	if is_instance_valid(player) and bool(player.get("is_hidden")) and state_machine.current_state != GuardStateMachine.PATROL:
 		state_machine.transition_to(GuardStateMachine.PATROL)
-		alert_label.visible = false
-		sight_line.default_color = Color(0.75, 0.18, 0.12, 0.24)
+		alert_presenter.clear_alert()
 		movement.stop_horizontal()
 
 	if state_machine.current_state == GuardStateMachine.PATROL:
 		_patrol()
 		if _can_see_player():
 			state_machine.transition_to(GuardStateMachine.CHASE)
-			alert_label.visible = true
-			sight_line.default_color = Color(0.95, 0.12, 0.08, 0.65)
+			alert_presenter.show_detected()
 	elif state_machine.current_state == GuardStateMachine.INVESTIGATE:
 		if _can_see_player():
 			state_machine.transition_to(GuardStateMachine.CHASE)
-			alert_label.text = "DETECTED  /  RUN"
-			alert_label.visible = true
-			sight_line.default_color = Color(0.95, 0.12, 0.08, 0.65)
+			alert_presenter.show_detected()
 		else:
 			_investigate(delta)
 	elif state_machine.current_state == GuardStateMachine.CHASE:
 		if is_instance_valid(player) and player.is_hidden:
 			state_machine.transition_to(GuardStateMachine.PATROL)
-			alert_label.visible = false
-			sight_line.default_color = Color(0.75, 0.18, 0.12, 0.24)
+			alert_presenter.clear_alert()
 			movement.stop_horizontal()
 		else:
 			_chase_player()
@@ -162,9 +145,7 @@ func on_security_alert(last_seen_position: Vector2) -> void:
 	state_machine.transition_to(GuardStateMachine.INVESTIGATE)
 	investigation_target = last_seen_position
 	investigation_time = 5.5
-	alert_label.text = "SECURITY ALERT  /  INVESTIGATING"
-	alert_label.visible = true
-	sight_line.default_color = Color(0.95, 0.30, 0.16, 0.62)
+	alert_presenter.show_investigating("SECURITY ALERT  /  INVESTIGATING", GuardAlertPresenter.SECURITY_SIGHT_COLOR)
 
 func _on_noise_emitted(noise_position: Vector2, loudness: float) -> void:
 	if caught or state_machine.current_state == GuardStateMachine.CHASE:
@@ -177,16 +158,13 @@ func _on_noise_emitted(noise_position: Vector2, loudness: float) -> void:
 	state_machine.transition_to(GuardStateMachine.INVESTIGATE)
 	investigation_target = noise_position
 	investigation_time = 4.0
-	alert_label.text = "HEARD A SOUND"
-	alert_label.visible = true
-	sight_line.default_color = Color(0.82, 0.58, 0.20, 0.5)
+	alert_presenter.show_investigating("HEARD A SOUND", GuardAlertPresenter.HEARD_SIGHT_COLOR)
 
 func _investigate(delta: float) -> void:
 	investigation_time -= delta
 	if investigation_time <= 0.0 or movement.move_toward_x(investigation_target.x, 95.0, 18.0):
 		state_machine.transition_to(GuardStateMachine.PATROL)
-		alert_label.visible = false
-		sight_line.default_color = Color(0.75, 0.18, 0.12, 0.24)
+		alert_presenter.clear_alert()
 		movement.stop_horizontal()
 		return
 
@@ -217,17 +195,12 @@ func _apply_gravity(delta: float) -> void:
 	movement.apply_gravity(delta, GRAVITY)
 
 func _update_facing_visual() -> void:
-	visual.scale.x = movement.facing
-	sight_line.points = PackedVector2Array([
-		Vector2(0, -36),
-		Vector2(DETECTION_RANGE, -36)
-	])
+	alert_presenter.update_facing(movement.facing, DETECTION_RANGE)
 
 func _catch_player() -> void:
 	if caught:
 		return
 	caught = true
-	alert_label.text = "CAUGHT  /  RESTARTING"
-	alert_label.visible = true
+	alert_presenter.show_caught()
 	velocity = Vector2.ZERO
 	GameManager.mark_player_caught()
