@@ -52,7 +52,7 @@ func _run() -> void:
 		_expect(lifecycle.get("current_definition") == CHAPTER, "ChapterLifecycle must own the active chapter definition")
 		_expect(lifecycle.has_signal("chapter_loaded") and lifecycle.has_signal("chapter_load_failed"), "ChapterLifecycle must expose chapter lifecycle signals")
 		_expect(lifecycle.has_method("load_chapter") and lifecycle.has_method("unload_current_chapter"), "ChapterLifecycle must expose load and unload operations")
-	var builder := main.get_node_or_null("LevelBuilder")
+	var builder := lifecycle.get_node_or_null("LevelBuilder") if is_instance_valid(lifecycle) else null
 	_expect(is_instance_valid(builder), "Main scene must create LevelBuilder")
 	_expect(main.get("level_builder") == builder, "Main must mirror the active builder supplied by ChapterLifecycle")
 	if is_instance_valid(lifecycle):
