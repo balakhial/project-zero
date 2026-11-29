@@ -51,9 +51,9 @@ The latest source change adds an early ledge-mantle implementation:
 Important: mantle, low-ceiling clearance, coyote time, and jump buffering are implemented in source but have NOT yet been confirmed in the user's local Godot runtime. Its ray origin/target geometry, ledge detection, collision restoration, and clearance behavior still need hands-on testing. Do not describe it as runtime-validated.
 
 ## Latest relevant source identifiers
-- `scripts/player.gd` latest known blob SHA: `940d738274c0d6a4063733f8c48a4d46b1f5017b`
+- `scripts/player.gd` blob SHA at the previous handoff: `940d738274c0d6a4063733f8c48a4d46b1f5017b` (subsequently updated; fetch current SHA before edits)
 - `scripts/player_visuals.gd` latest known blob SHA: `8a2e56fcd0d04ec48237d3941e4ec92940103a4b`
-- `scripts/level_builder.gd` latest inspected blob SHA: `1d5cc2528641cec7317e2af8c8f6edd26b9fb211`
+- `scripts/level_builder.gd` previous inspected blob SHA: `1d5cc2528641cec7317e2af8c8f6edd26b9fb211` (subsequently updated; fetch current SHA before edits)
 - `project.godot` blob SHA: `7f8e441fa3558977a2d92e40ff0418fcc7c961ea`
 - Last mantle-related fix commit: `21b02949a7c6b16e18cc18e63bd5b2b981f7b4d8`
 - Earlier mantle implementation commits: `13c41fef8d9acccf486620ec01ac06cc03ff6628`, `c42309ee61620232d5ecf3ffcd6e6f661061a6dc`, `af7b01700f4897e4725d840aa5624e0102ca1b12`
@@ -64,7 +64,7 @@ These are historical identifiers from the development handoff. Always fetch curr
 ## Next development priorities
 1. Ask the user to run the latest project in Godot and report any parser/runtime errors or mantle behavior problems. Fix reported errors before adding more systems.
 2. Validate mantle on both existing raised platforms and ordinary floor edges. Refine ray placement, ledge-top determination, target offset, clearance test, and collision restoration if needed.
-3. Add intentional low-ceiling geometry and test crouch/stand transitions against it; refine ray clearance if necessary.
+3. Test the newly added low-clearance beam and crouch/stand transitions; refine the ray clearance check if necessary.
 4. Validate mantle on both existing raised platforms and ordinary floor edges. Refine ray placement, ledge-top determination, target offset, clearance test, and collision restoration if needed.
 5. Improve traversal feedback: clear climbing/landing poses, reliable interaction prompts, and consistent collision/physics transitions.
 6. Continue building reusable environmental puzzle and stealth systems, then move from procedural blockout toward original art, lighting, sound, and level polish.
@@ -96,3 +96,9 @@ Then open the project in Godot and press F5. The user should report the complete
 - Added coyote time (0.11 s) and jump input buffering (0.13 s) in `scripts/player.gd`.
 - Updated README controls/feature summary to reflect the traversal work.
 - These changes are committed to GitHub but remain unverified in the user's local Godot runtime.
+
+
+## Development update — 2026-11-29 (continued)
+- Added a dedicated low-clearance beam near the start of Chapter 01 in `scripts/level_builder.gd`, with a warning sign so crouch-under traversal can be exercised in the actual level.
+- The beam underside is positioned to clear the crouched capsule while intersecting the standing capsule; the player's upward clearance rays should prevent standing beneath it.
+- Added the low-clearance test to README. This geometry and its interaction with the player remain unverified in Godot runtime.
