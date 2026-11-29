@@ -136,3 +136,9 @@ GitHub Actions installs Godot 4.7.2, imports the project and parses resources in
 
 ## Shared interaction contract
 All player-usable world objects inherit `Interactable` and implement the same typed API: `can_interact(actor)`, `get_interaction_prompt(actor)`, and `interact(actor)`. New interaction objects should extend `res://scripts/interactable.gd`.
+
+## Player impact response
+- `scripts/player_impact_model.gd` maps landing velocity to a bounded recovery duration and body-compression amount.
+- `scripts/player.gd` captures downward velocity immediately before floor collision resolution and passes the evaluated response to the visual layer.
+- `scripts/player_visuals.gd` animates impact-scaled compression and recovery without coupling drawing code to physics calculations.
+- `tests/smoke_test.gd` covers soft and hard landings, clamping, non-finite input, and Player integration.
