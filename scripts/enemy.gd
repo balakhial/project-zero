@@ -25,7 +25,7 @@ func _ready() -> void:
 	collision_layer = 2
 	collision_mask = 1
 	player = get_tree().get_first_node_in_group("player") as CharacterBody2D
-	GameManager.noise_emitted.connect(_on_noise_emitted)
+	EventBus.noise_emitted.connect(_on_noise_emitted)
 
 	var body_shape := CollisionShape2D.new()
 	var capsule := CapsuleShape2D.new()
