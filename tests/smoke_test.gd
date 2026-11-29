@@ -2,6 +2,7 @@ extends Node
 
 const MAIN_SCENE: PackedScene = preload("res://scenes/main.tscn")
 const CHAPTER: ChapterDefinition = preload("res://resources/chapters/chapter_01.tres")
+const CHAPTER_CATALOG_SCRIPT = preload("res://scripts/chapter_catalog.gd")
 
 var _failed := false
 
@@ -9,11 +10,18 @@ func _ready() -> void:
 	call_deferred("_run")
 
 func _run() -> void:
+	_expect(CHAPTER_CATALOG_SCRIPT.has_chapter("chapter_01"), "Chapter catalog must register Chapter 01")
+	_expect(CHAPTER_CATALOG_SCRIPT.get_definition("chapter_01") == CHAPTER, "Catalog must return the Chapter 01 resource")
+	_expect(CHAPTER_CATALOG_SCRIPT.get_definition("missing_chapter") == null, "Catalog must reject unknown chapter IDs")
+	_expect(CHAPTER.validate_definition().is_empty(), "Chapter 01 definition must pass validation")
+	_expect(CHAPTER.builder_script != null, "Chapter 01 must declare its builder script")
+
 	var main := MAIN_SCENE.instantiate()
 	add_child(main)
 	await get_tree().process_frame
 	await get_tree().physics_frame
 
+	_expect(main.get("chapter_definition") == CHAPTER, "Main scene must load the chapter selected through the catalog")
 	var builder := main.get_node_or_null("LevelBuilder")
 	_expect(is_instance_valid(builder), "Main scene must create LevelBuilder")
 	if not is_instance_valid(builder):
