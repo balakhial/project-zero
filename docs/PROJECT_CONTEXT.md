@@ -124,4 +124,4 @@ Then open the project in Godot and press F5. If Godot reports an error, provide 
 - `scripts/interaction_sensor.gd` owns candidate discovery, range filtering, nearest-target selection, prompt resolution, and safe interaction dispatch.
 - The sensor refreshes its candidate cache at a configurable interval (default 0.08 seconds) instead of scanning every physics frame; explicit interaction forces a fresh scan before dispatch.
 - `scripts/player.gd` retains player input and HUD presentation but delegates interaction discovery and execution to its child InteractionSensor.
-- The integration smoke test verifies sensor construction, empty-range behavior, configured range, and Player ownership.
+- The integration smoke test verifies sensor construction, empty-range behavior, configured range, nearest-target selection, prompt resolution, out-of-range rejection, and Player ownership. A deterministic test interactable lives under `tests/fixtures/`.
