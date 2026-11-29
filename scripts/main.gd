@@ -21,7 +21,7 @@ func _ready() -> void:
 	audio_director.set_script(AUDIO_DIRECTOR_SCRIPT)
 	add_child(audio_director)
 	_build_pause_menu()
-	GameManager.run_state_changed.connect(_on_run_state_changed)
+	EventBus.run_state_changed.connect(_on_run_state_changed)
 
 func _load_chapter(target_chapter_id: String) -> bool:
 	var definition: ChapterDefinition = CHAPTER_CATALOG_SCRIPT.get_definition(target_chapter_id)
