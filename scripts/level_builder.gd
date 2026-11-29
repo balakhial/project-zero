@@ -89,6 +89,7 @@ func _make_world() -> void:
 	_make_floor(Vector2(chapter_definition.world_size.x * 0.5, chapter_definition.floor_y), Vector2(chapter_definition.world_size.x, 60))
 	_make_floor(Vector2(600, 560), Vector2(190, 22))
 	_make_floor(Vector2(950, 490), Vector2(160, 22))
+	_make_low_clearance_section()
 
 	var player := CharacterBody2D.new()
 	player.set_script(PLAYER_SCRIPT)
@@ -303,3 +304,29 @@ func _make_floor(pos: Vector2, dimensions: Vector2) -> void:
 	visual.color = Color(0.12, 0.16, 0.17)
 	body.add_child(visual)
 	add_child(body)
+
+func _make_low_clearance_section() -> void:
+	var beam := StaticBody2D.new()
+	beam.name = "LowClearanceBeam"
+	beam.position = Vector2(310.0, 606.0)
+	var collision := CollisionShape2D.new()
+	var shape := RectangleShape2D.new()
+	shape.size = Vector2(220.0, 24.0)
+	collision.shape = shape
+	beam.add_child(collision)
+
+	var visual := ColorRect.new()
+	visual.position = Vector2(-110.0, -12.0)
+	visual.size = Vector2(220.0, 24.0)
+	visual.color = Color(0.075, 0.095, 0.096)
+	beam.add_child(visual)
+	add_child(beam)
+
+	_rect(Vector2(205.0, 548.0), Vector2(176.0, 34.0), Color(0.022, 0.034, 0.037))
+	var warning := Label.new()
+	warning.text = "LOW CLEARANCE  /  CROUCH"
+	warning.position = Vector2(214.0, 555.0)
+	warning.add_theme_font_size_override("font_size", 10)
+	warning.add_theme_color_override("font_color", Color(0.68, 0.57, 0.39))
+	add_child(warning)
+
