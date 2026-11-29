@@ -8,8 +8,10 @@ const COYOTE_TIME := 0.11
 const JUMP_BUFFER_TIME := 0.13
 
 const PLAYER_VISUAL_SCRIPT = preload("res://scripts/player_visuals.gd")
+const PLAYER_MOTION_MODEL_SCRIPT = preload("res://scripts/player_motion_model.gd")
 
 var visuals: Node2D
+var motion_model: PlayerMotionModel
 var body_collision: CollisionShape2D
 var body_capsule: CapsuleShape2D
 var is_crouching := false
@@ -33,6 +35,7 @@ var camera_bounds := Rect2(0.0, 0.0, 2600.0, 720.0)
 func _ready() -> void:
 	add_to_group("player")
 	collision_mask = 3
+	motion_model = PLAYER_MOTION_MODEL_SCRIPT.new() as PlayerMotionModel
 
 	body_collision = CollisionShape2D.new()
 	body_capsule = CapsuleShape2D.new()
@@ -113,7 +116,13 @@ func _physics_process(delta: float) -> void:
 	_update_crouch()
 
 	var current_speed := CROUCH_SPEED if is_crouching else SPEED
-	velocity.x = direction * current_speed
+	velocity.x = motion_model.resolve_horizontal_velocity(
+		velocity.x,
+		direction,
+		current_speed,
+		delta,
+		is_on_floor()
+	)
 
 	_apply_gravity(delta)
 
