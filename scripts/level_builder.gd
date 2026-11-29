@@ -42,10 +42,6 @@ func build(definition: ChapterDefinition) -> void:
 	_make_cinematic_trigger()
 	_make_objective_tracker()
 
-func on_run_state_changed(state: String) -> void:
-	if is_instance_valid(objective_tracker):
-		objective_tracker.call("on_run_state_changed", state)
-
 func _make_objective_tracker() -> void:
 	objective_tracker = CanvasLayer.new()
 	objective_tracker.name = "ObjectiveTracker"
@@ -144,7 +140,6 @@ func _make_generator_panel() -> void:
 
 func _make_power_lighting() -> void:
 	var generator := get_node_or_null("GeneratorPanel")
-	var guard := get_node_or_null("StationGuard")
 	var powered := GameManager.get_puzzle_flag("station_generator_powered", false)
 	var breaker := Node2D.new()
 	breaker.name = "AuxiliaryCircuitBreaker"
@@ -181,7 +176,7 @@ func _make_power_lighting() -> void:
 		camera.set_script(SECURITY_CAMERA_SCRIPT)
 		camera.position = chapter_definition.security_camera_positions[index]
 		add_child(camera)
-		camera.call("configure", guard, bool(breaker.call("is_circuit_active")))
+		camera.call("configure", bool(breaker.call("is_circuit_active")))
 		breaker.connect("circuit_changed", Callable(camera, "set_powered"))
 
 func _make_enemy() -> void:
