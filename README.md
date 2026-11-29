@@ -141,7 +141,7 @@ All player-usable world objects inherit `Interactable` and implement the same ty
 - `scripts/player_impact_model.gd` maps landing velocity to a bounded recovery duration and body-compression amount.
 - `scripts/player.gd` captures downward velocity immediately before floor collision resolution and passes the evaluated response to the visual layer.
 - `scripts/player_visuals.gd` animates impact-scaled compression and recovery without coupling drawing code to physics calculations.
-- `tests/smoke_test.gd` covers soft and hard landings, clamping, non-finite input, and Player integration.
+- `tests/smoke_test.gd` covers soft and hard landings, clamping, non-finite input, and Player integration. The smoke runner also has a 45-second watchdog so stalled integration runs fail with a clear timeout instead of hanging indefinitely.
 
 ## Cinematic player camera
 - `scripts/player_camera_rig.gd` owns camera activation, world limits, smoothed horizontal velocity look-ahead, vertical motion framing, crouch-aware composition, impact-triggered shake, and snap controls.
