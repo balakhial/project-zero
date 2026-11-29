@@ -5,6 +5,7 @@ const CHAPTER: ChapterDefinition = preload("res://resources/chapters/chapter_01.
 const CHAPTER_CATALOG_SCRIPT = preload("res://scripts/chapter_catalog.gd")
 const GUARD_STATE_MACHINE_SCRIPT = preload("res://scripts/guard_state_machine.gd")
 const GUARD_MOVEMENT_COMPONENT_SCRIPT = preload("res://scripts/guard_movement_component.gd")
+const GUARD_ALERT_PRESENTER_SCRIPT = preload("res://scripts/guard_alert_presenter.gd")
 
 var _failed := false
 
@@ -38,6 +39,7 @@ func _run() -> void:
 	_expect(load("res://scripts/perception_component.gd") != null, "Reusable PerceptionComponent script must be available")
 	_expect(load("res://scripts/guard_state_machine.gd") != null, "Reusable GuardStateMachine script must be available")
 	_expect(load("res://scripts/guard_movement_component.gd") != null, "Reusable GuardMovementComponent script must be available")
+	_expect(load("res://scripts/guard_alert_presenter.gd") != null, "Reusable GuardAlertPresenter script must be available")
 	var state_machine := GUARD_STATE_MACHINE_SCRIPT.new() as GuardStateMachine
 	_expect(state_machine.current_state == GuardStateMachine.PATROL, "GuardStateMachine must initialize in patrol state")
 	_expect(state_machine.transition_to(GuardStateMachine.INVESTIGATE), "GuardStateMachine must allow patrol-to-investigate")
@@ -134,6 +136,9 @@ func _run() -> void:
 
 	_expect(camera_count == CHAPTER.security_camera_positions.size(), "All configured security cameras must be instantiated")
 	if is_instance_valid(guard):
+		var alert_presenter := guard.get_node_or_null("GuardAlertPresenter")
+		_expect(is_instance_valid(alert_presenter) and alert_presenter is GuardAlertPresenter, "StationGuard must own a reusable GuardAlertPresenter")
+		_expect(alert_presenter.has_method("show_detected") and alert_presenter.has_method("show_investigating") and alert_presenter.has_method("clear_alert") and alert_presenter.has_method("show_caught"), "GuardAlertPresenter must expose all alert presentation states")
 		var guard_movement := guard.get_node_or_null("GuardMovementComponent")
 		_expect(is_instance_valid(guard_movement) and guard_movement is GuardMovementComponent, "StationGuard must own a reusable GuardMovementComponent")
 		_expect(guard.get("movement") == guard_movement, "StationGuard must delegate locomotion to its GuardMovementComponent")
