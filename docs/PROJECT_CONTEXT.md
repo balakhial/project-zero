@@ -127,6 +127,10 @@ Then open the project in Godot and press F5. If Godot reports an error, provide 
 - The integration smoke test verifies sensor construction, empty-range behavior, configured range, nearest-target selection, prompt resolution, out-of-range rejection, and Player ownership. A deterministic test interactable lives under `tests/fixtures/`.
 
 
+## Autoload configuration regression guard
+- The integration smoke test reads the three required entries directly from ProjectSettings and verifies their canonical script paths: EventBus, SaveService, and GameManager.
+- It also verifies that each referenced script resource exists. This catches a project.godot configuration drift before gameplay integration tests begin.
+
 ## Chapter data validation hardening
 - `ChapterDefinition.validate_definition()` now validates that world, save, and camera bounds are finite/positive and that save/camera rectangles remain inside the playable world.
 - Spawn and exit positions, floor height, all configured gameplay object positions, hiding spots, lamps, and security cameras are checked against world bounds before a builder is instantiated.
