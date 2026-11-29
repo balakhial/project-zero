@@ -1,4 +1,4 @@
-extends Node2D
+extends Interactable
 
 signal power_changed(is_powered: bool)
 
@@ -12,7 +12,6 @@ var status_label: Label
 var switch_handle: ColorRect
 
 func _ready() -> void:
-	add_to_group("interactable")
 	is_powered = GameManager.get_puzzle_flag(PUZZLE_FLAG, false)
 	_build_visuals()
 
