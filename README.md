@@ -59,7 +59,7 @@ Push the metal crate onto the floor pressure plate to open the security shutter.
 - `scripts/objective_definition.gd` — reusable objective data and validation
 - `scripts/objective_tracker.gd` — independent objective HUD and completion-state evaluation
 - `scripts/main.gd` — application input, pause UI, and shared service lifetime
-- `scripts/chapter_lifecycle.gd` — chapter validation, construction, teardown, and automatic transitions
+- `scripts/chapter_lifecycle.gd` — chapter validation, construction, teardown, unload notifications, and automatic transitions
 - `scripts/level_builder.gd` — chapter world composition
 - `scripts/event_bus.gd` — typed publish/subscribe contracts for run state, noise, checkpoints, puzzle flags, gate state, and security alerts
 - `scripts/save_service.gd` — versioned ConfigFile serialization, legacy-save migration, bounds validation, and chapter-scoped progress
@@ -114,6 +114,7 @@ GitHub Actions installs Godot 4.7.2, imports the project and parses resources in
 - Chapter definitions validate identity, bounds, spawn/exit positions, builder assignment, objective definitions, and next-chapter references.
 - `main.gd` resolves a chapter by ID through the catalog and instantiates the declared builder.
 - Chapter progression disposes of the previous builder while retaining main-scene services.
+- Chapter unload emits a lifecycle event after deferred deletion completes; Main clears its mirrored chapter references, preventing stale pointers during transitions.
 
 ## Shared interaction contract
 All player-usable world objects inherit `Interactable` and implement the same typed API: `can_interact(actor)`, `get_interaction_prompt(actor)`, and `interact(actor)`. New interaction objects should extend `res://scripts/interactable.gd`.
