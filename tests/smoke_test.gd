@@ -6,6 +6,7 @@ const CHAPTER_CATALOG_SCRIPT = preload("res://scripts/chapter_catalog.gd")
 const GUARD_STATE_MACHINE_SCRIPT = preload("res://scripts/guard_state_machine.gd")
 const GUARD_MOVEMENT_COMPONENT_SCRIPT = preload("res://scripts/guard_movement_component.gd")
 const GUARD_ALERT_PRESENTER_SCRIPT = preload("res://scripts/guard_alert_presenter.gd")
+const PLAYER_MOTION_MODEL_SCRIPT = preload("res://scripts/player_motion_model.gd")
 
 var _failed := false
 
@@ -40,6 +41,7 @@ func _run() -> void:
 	_expect(load("res://scripts/guard_state_machine.gd") != null, "Reusable GuardStateMachine script must be available")
 	_expect(load("res://scripts/guard_movement_component.gd") != null, "Reusable GuardMovementComponent script must be available")
 	_expect(load("res://scripts/guard_alert_presenter.gd") != null, "Reusable GuardAlertPresenter script must be available")
+	_expect(load("res://scripts/player_motion_model.gd") != null, "Reusable PlayerMotionModel script must be available")
 	var state_machine := GUARD_STATE_MACHINE_SCRIPT.new() as GuardStateMachine
 	_expect(state_machine.current_state == GuardStateMachine.PATROL, "GuardStateMachine must initialize in patrol state")
 	_expect(state_machine.transition_to(GuardStateMachine.INVESTIGATE), "GuardStateMachine must allow patrol-to-investigate")
@@ -71,6 +73,22 @@ func _run() -> void:
 	movement_test.free()
 	movement_test_actor.free()
 	movement_test_target.free()
+
+	var player_motion := PLAYER_MOTION_MODEL_SCRIPT.new() as PlayerMotionModel
+	var initial_acceleration := player_motion.resolve_horizontal_velocity(0.0, 1.0, 245.0, 1.0 / 60.0, true)
+	_expect(initial_acceleration > 0.0 and initial_acceleration < 245.0, "Ground movement must accelerate instead of instantly reaching top speed")
+	var accelerated_velocity := initial_acceleration
+	for _frame in range(30):
+		accelerated_velocity = player_motion.resolve_horizontal_velocity(accelerated_velocity, 1.0, 245.0, 1.0 / 60.0, true)
+	_expect(is_equal_approx(accelerated_velocity, 245.0), "Ground movement must reach its configured maximum speed")
+	var braking_velocity := player_motion.resolve_horizontal_velocity(200.0, -1.0, 245.0, 0.05, true)
+	_expect(braking_velocity > -245.0 and braking_velocity < 200.0, "Ground direction reversal must brake before accelerating in the opposite direction")
+	var friction_velocity := player_motion.resolve_horizontal_velocity(100.0, 0.0, 245.0, 0.05, true)
+	_expect(friction_velocity > 0.0 and friction_velocity < 100.0, "Ground movement must decelerate smoothly after input release")
+	var airborne_velocity := player_motion.resolve_horizontal_velocity(0.0, 1.0, 245.0, 0.05, false)
+	_expect(airborne_velocity < initial_acceleration, "Air control must be weaker than grounded acceleration")
+	_expect(is_equal_approx(player_motion.resolve_horizontal_velocity(80.0, 1.0, 245.0, 0.0, true), 80.0), "Zero-delta motion updates must preserve velocity")
+	player_motion.free()
 
 	var duplicate_objectives := CHAPTER.duplicate() as ChapterDefinition
 	var duplicate_objective_list: Array[ObjectiveDefinition] = CHAPTER.objectives.duplicate()
@@ -107,6 +125,8 @@ func _run() -> void:
 	var objective_tracker := builder.get_node_or_null("ObjectiveTracker")
 
 	_expect(is_instance_valid(player), "Chapter must create a player in the player group")
+	if is_instance_valid(player):
+		_expect(player.get("motion_model") is PlayerMotionModel, "Player must delegate horizontal locomotion to PlayerMotionModel")
 	_expect(is_instance_valid(guard), "Chapter must create the named StationGuard")
 	_expect(is_instance_valid(guard) and guard.is_in_group("security_guard"), "StationGuard must join the security_guard group")
 	_expect(is_instance_valid(gate), "Chapter must create the security gate")
