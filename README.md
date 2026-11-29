@@ -101,3 +101,8 @@ Security cameras are now created after the station guard, so each camera receive
 ## Automated Godot validation
 
 GitHub Actions runs a validation workflow on pushes and pull requests targeting `main`. It installs Godot 4.7.2, imports the project and parses editor-visible resources in headless mode, then launches the main scene for a short headless startup smoke test. This catches many parse, resource-loading, and startup errors before changes are merged; it does not replace visual, input, physics, or full gameplay testing on the target Windows machine.
+
+
+## Chapter integration smoke test
+
+The CI pipeline now instantiates the main scene and checks the live chapter object graph: player and guard groups, required puzzle devices, generator-to-breaker power propagation, and each configured security camera's guard reference and circuit state. The test runs headlessly with Godot 4.7.2. It validates initialization wiring, not visual presentation or moment-to-moment gameplay.
