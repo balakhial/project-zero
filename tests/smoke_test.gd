@@ -32,6 +32,7 @@ func _run() -> void:
 	_expect(load("res://scripts/save_service.gd") != null, "Dedicated persistence service script must be available")
 	_expect(load("res://scripts/interactable.gd") != null, "Shared Interactable contract must be available")
 	_expect(load("res://scripts/objective_tracker.gd") != null, "Reusable ObjectiveTracker must be available")
+	_expect(load("res://scripts/chapter_lifecycle.gd") != null, "ChapterLifecycle service must be available")
 
 	var duplicate_objectives := CHAPTER.duplicate() as ChapterDefinition
 	var duplicate_objective_list: Array[ObjectiveDefinition] = CHAPTER.objectives.duplicate()
@@ -45,8 +46,17 @@ func _run() -> void:
 	await get_tree().physics_frame
 
 	_expect(main.get("chapter_definition") == CHAPTER, "Main scene must load the chapter selected through the catalog")
+	var lifecycle := main.get_node_or_null("ChapterLifecycle")
+	_expect(is_instance_valid(lifecycle), "Main scene must own a dedicated ChapterLifecycle service")
+	if is_instance_valid(lifecycle):
+		_expect(lifecycle.get("current_definition") == CHAPTER, "ChapterLifecycle must own the active chapter definition")
+		_expect(lifecycle.has_signal("chapter_loaded") and lifecycle.has_signal("chapter_load_failed"), "ChapterLifecycle must expose chapter lifecycle signals")
+		_expect(lifecycle.has_method("load_chapter") and lifecycle.has_method("unload_current_chapter"), "ChapterLifecycle must expose load and unload operations")
 	var builder := main.get_node_or_null("LevelBuilder")
 	_expect(is_instance_valid(builder), "Main scene must create LevelBuilder")
+	_expect(main.get("level_builder") == builder, "Main must mirror the active builder supplied by ChapterLifecycle")
+	if is_instance_valid(lifecycle):
+		_expect(lifecycle.get("current_builder") == builder, "ChapterLifecycle must own the same active builder instance")
 	if not is_instance_valid(builder):
 		_finish()
 		return
