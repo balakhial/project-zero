@@ -115,3 +115,8 @@ The CI pipeline now instantiates the main scene and checks the live chapter obje
 - Chapter definitions validate their identity, bounds, spawn/exit positions, builder assignment, and next-chapter reference before world assembly.
 - `main.gd` resolves a chapter by ID through the catalog and instantiates the builder declared by that resource. Shared systems remain owned by the main scene or GameManager.
 - The integration smoke test checks catalog lookup, invalid IDs, definition validation, and the active chapter-to-builder wiring.
+
+
+## Chapter progression and transition flow
+
+Chapter definitions may declare a `next_chapter_id`. The catalog validates that the target exists before a chapter is loaded. When a chapter is completed, the main scene waits for the completion beat, releases the old chapter builder, and loads the registered next chapter while retaining shared main-scene services and global completion records. An empty next-chapter ID marks the current build's final chapter.
