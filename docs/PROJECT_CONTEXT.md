@@ -151,3 +151,9 @@ Then open the project in Godot and press F5. The user should report the complete
 - Chapter assembly now creates the guard before initializing the auxiliary circuit's security cameras.
 - Each camera receives the already-initialized `StationGuard` node directly during configuration; camera power continues to follow the circuit-breaker signal.
 - This removes the previous temporary null guard reference and makes the camera-to-guard dependency explicit. Runtime detection and visibility still require in-engine testing.
+
+
+## Automated validation pipeline — 2026-11-29
+- Added `.github/workflows/godot-validation.yml` for pushes and pull requests targeting `main`, plus manual dispatch.
+- CI installs Godot 4.7.2 (non-.NET), runs a headless editor import/script-parse pass, then starts the configured main scene for 120 headless iterations.
+- This is a startup/import smoke test only. It cannot verify rendered lighting, keyboard feel, collision tuning, audio output, or visual quality on the user's Windows/Intel Compatibility-renderer setup.
