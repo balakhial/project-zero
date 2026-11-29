@@ -17,6 +17,7 @@ var visuals: Node2D
 var motion_model: PlayerMotionModel
 var vertical_motion_model: PlayerVerticalMotionModel
 var impact_model: PlayerImpactModel
+var camera_rig: PlayerCameraRig
 var _landing_response := Vector2(0.16, 1.0)
 var body_collision: CollisionShape2D
 var body_capsule: CapsuleShape2D
@@ -62,7 +63,8 @@ func _ready() -> void:
 	camera.name = "PlayerCameraRig"
 	camera.set_script(PLAYER_CAMERA_RIG_SCRIPT)
 	add_child(camera)
-	camera.call("configure", self, camera_bounds)
+	camera_rig = camera as PlayerCameraRig
+	camera_rig.configure(self, camera_bounds)
 	var ui_layer := CanvasLayer.new()
 	ui_layer.name = "PlayerHUD"
 	add_child(ui_layer)
@@ -144,6 +146,7 @@ func _physics_process(delta: float) -> void:
 	_just_landed = not was_on_floor and is_on_floor()
 	if _just_landed:
 		_landing_response = impact_model.evaluate_landing(landing_impact_speed)
+		camera_rig.add_trauma(inverse_lerp(80.0, 650.0, landing_impact_speed) * 0.22)
 	_emit_footstep_noise(delta)
 
 func _try_start_mantle(direction: float) -> bool:
