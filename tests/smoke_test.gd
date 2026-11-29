@@ -7,6 +7,7 @@ const GUARD_STATE_MACHINE_SCRIPT = preload("res://scripts/guard_state_machine.gd
 const GUARD_MOVEMENT_COMPONENT_SCRIPT = preload("res://scripts/guard_movement_component.gd")
 const GUARD_ALERT_PRESENTER_SCRIPT = preload("res://scripts/guard_alert_presenter.gd")
 const PLAYER_MOTION_MODEL_SCRIPT = preload("res://scripts/player_motion_model.gd")
+const PLAYER_VERTICAL_MOTION_MODEL_SCRIPT = preload("res://scripts/player_vertical_motion_model.gd")
 
 var _failed := false
 
@@ -42,6 +43,7 @@ func _run() -> void:
 	_expect(load("res://scripts/guard_movement_component.gd") != null, "Reusable GuardMovementComponent script must be available")
 	_expect(load("res://scripts/guard_alert_presenter.gd") != null, "Reusable GuardAlertPresenter script must be available")
 	_expect(load("res://scripts/player_motion_model.gd") != null, "Reusable PlayerMotionModel script must be available")
+	_expect(load("res://scripts/player_vertical_motion_model.gd") != null, "Reusable PlayerVerticalMotionModel script must be available")
 	var state_machine := GUARD_STATE_MACHINE_SCRIPT.new() as GuardStateMachine
 	_expect(state_machine.current_state == GuardStateMachine.PATROL, "GuardStateMachine must initialize in patrol state")
 	_expect(state_machine.transition_to(GuardStateMachine.INVESTIGATE), "GuardStateMachine must allow patrol-to-investigate")
@@ -90,6 +92,17 @@ func _run() -> void:
 	_expect(is_equal_approx(player_motion.resolve_horizontal_velocity(80.0, 1.0, 245.0, 0.0, true), 80.0), "Zero-delta motion updates must preserve velocity")
 	player_motion.free()
 
+	var vertical_motion := PLAYER_VERTICAL_MOTION_MODEL_SCRIPT.new() as PlayerVerticalMotionModel
+	var held_jump_velocity := vertical_motion.resolve_vertical_velocity(-300.0, 980.0, 1.0 / 60.0, true)
+	var released_jump_velocity := vertical_motion.resolve_vertical_velocity(-300.0, 980.0, 1.0 / 60.0, false)
+	_expect(released_jump_velocity > held_jump_velocity, "Releasing jump must shorten the ascent")
+	var falling_velocity := vertical_motion.resolve_vertical_velocity(200.0, 980.0, 1.0 / 60.0, true)
+	var normal_gravity_velocity := 200.0 + 980.0 / 60.0
+	_expect(falling_velocity > normal_gravity_velocity, "Falling gravity must be stronger than neutral gravity")
+	_expect(is_equal_approx(vertical_motion.resolve_vertical_velocity(890.0, 980.0, 0.1, true), PlayerVerticalMotionModel.MAX_FALL_SPEED), "Fall speed must respect its terminal-velocity cap")
+	_expect(is_equal_approx(vertical_motion.resolve_vertical_velocity(-200.0, 980.0, 0.0, false), -200.0), "Zero-delta vertical updates must preserve velocity")
+	vertical_motion.free()
+
 	var duplicate_objectives := CHAPTER.duplicate() as ChapterDefinition
 	var duplicate_objective_list: Array[ObjectiveDefinition] = CHAPTER.objectives.duplicate()
 	duplicate_objective_list.append(CHAPTER.objectives[0])
@@ -127,6 +140,7 @@ func _run() -> void:
 	_expect(is_instance_valid(player), "Chapter must create a player in the player group")
 	if is_instance_valid(player):
 		_expect(player.get("motion_model") is PlayerMotionModel, "Player must delegate horizontal locomotion to PlayerMotionModel")
+		_expect(player.get("vertical_motion_model") is PlayerVerticalMotionModel, "Player must delegate jump and fall response to PlayerVerticalMotionModel")
 	_expect(is_instance_valid(guard), "Chapter must create the named StationGuard")
 	_expect(is_instance_valid(guard) and guard.is_in_group("security_guard"), "StationGuard must join the security_guard group")
 	_expect(is_instance_valid(gate), "Chapter must create the security gate")
