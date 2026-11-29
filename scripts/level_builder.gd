@@ -246,6 +246,11 @@ func _make_atmosphere() -> void:
 	lighting.name = "LightingDirector"
 	lighting.set_script(LIGHTING_DIRECTOR_SCRIPT)
 	add_child(lighting)
+	lighting.call(
+		"configure",
+		get_node_or_null("GeneratorPanel"),
+		get_node_or_null("AuxiliaryCircuitBreaker")
+	)
 
 func _make_cinematic_director() -> void:
 	cinematic_director = Node.new()
