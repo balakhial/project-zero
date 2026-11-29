@@ -6,6 +6,7 @@ An original 2D cinematic puzzle-platformer prototype built with Godot 4.
 - Data-driven chapter definition resource for chapter identity, world dimensions, spawn/exit points, camera/save bounds, and objective text
 - Chapter-specific objective resources validated before world assembly and rendered by a reusable ObjectiveTracker outside LevelBuilder's gameplay logic
 - Cinematic station blockout with distant tunnel and signage
+- Procedural industrial skyline depth layer with camera-relative parallax and horizontal overscan to keep the backdrop continuous across the chapter
 - Player movement, jump, crouch, and procedural movement poses
 - Acceleration-based player locomotion with grounded braking/friction and reduced airborne steering through a reusable PlayerMotionModel
 - Variable-height jumping, stronger falling gravity, and capped terminal fall speed through a reusable PlayerVerticalMotionModel
