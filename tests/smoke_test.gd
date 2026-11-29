@@ -28,7 +28,9 @@ func _run() -> void:
 	_expect(load("res://scripts/objective_tracker.gd") != null, "Reusable ObjectiveTracker must be available")
 
 	var duplicate_objectives := CHAPTER.duplicate() as ChapterDefinition
-	duplicate_objectives.objectives.append(CHAPTER.objectives[0])
+	var duplicate_objective_list: Array[ObjectiveDefinition] = CHAPTER.objectives.duplicate()
+	duplicate_objective_list.append(CHAPTER.objectives[0])
+	duplicate_objectives.objectives = duplicate_objective_list
 	_expect(not duplicate_objectives.validate_definition().is_empty(), "Chapter validation must reject duplicate objective IDs")
 
 	var main := MAIN_SCENE.instantiate()
