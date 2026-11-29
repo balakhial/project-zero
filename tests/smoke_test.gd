@@ -3,6 +3,7 @@ extends Node
 const MAIN_SCENE: PackedScene = preload("res://scenes/main.tscn")
 const CHAPTER: ChapterDefinition = preload("res://resources/chapters/chapter_01.tres")
 const CHAPTER_CATALOG_SCRIPT = preload("res://scripts/chapter_catalog.gd")
+const GUARD_STATE_MACHINE_SCRIPT = preload("res://scripts/guard_state_machine.gd")
 
 var _failed := false
 
@@ -34,6 +35,14 @@ func _run() -> void:
 	_expect(load("res://scripts/objective_tracker.gd") != null, "Reusable ObjectiveTracker must be available")
 	_expect(load("res://scripts/chapter_lifecycle.gd") != null, "ChapterLifecycle service must be available")
 	_expect(load("res://scripts/perception_component.gd") != null, "Reusable PerceptionComponent script must be available")
+	_expect(load("res://scripts/guard_state_machine.gd") != null, "Reusable GuardStateMachine script must be available")
+	var state_machine := GUARD_STATE_MACHINE_SCRIPT.new() as GuardStateMachine
+	_expect(state_machine.current_state == GuardStateMachine.PATROL, "GuardStateMachine must initialize in patrol state")
+	_expect(state_machine.transition_to(GuardStateMachine.INVESTIGATE), "GuardStateMachine must allow patrol-to-investigate")
+	_expect(state_machine.transition_to(GuardStateMachine.CHASE), "GuardStateMachine must allow investigate-to-chase")
+	_expect(not state_machine.transition_to(GuardStateMachine.INVESTIGATE), "GuardStateMachine must reject chase-to-investigate")
+	_expect(state_machine.current_state == GuardStateMachine.CHASE, "Rejected transitions must preserve the current guard state")
+	_expect(state_machine.transition_to(GuardStateMachine.PATROL), "GuardStateMachine must allow chase-to-patrol")
 
 	var duplicate_objectives := CHAPTER.duplicate() as ChapterDefinition
 	var duplicate_objective_list: Array[ObjectiveDefinition] = CHAPTER.objectives.duplicate()
@@ -99,6 +108,9 @@ func _run() -> void:
 
 	_expect(camera_count == CHAPTER.security_camera_positions.size(), "All configured security cameras must be instantiated")
 	if is_instance_valid(guard):
+		var guard_machine := guard.get_node_or_null("GuardStateMachine")
+		_expect(is_instance_valid(guard_machine) and guard_machine is GuardStateMachine, "StationGuard must own a reusable GuardStateMachine")
+		_expect(guard.get("state_machine") == guard_machine, "StationGuard must delegate state ownership to its GuardStateMachine")
 		var perception := guard.get_node_or_null("PerceptionComponent")
 		_expect(is_instance_valid(perception) and perception is PerceptionComponent, "StationGuard must own a reusable PerceptionComponent")
 		_expect(perception.has_method("can_see_target") and perception.has_method("can_hear_position"), "PerceptionComponent must expose vision and hearing contracts")
