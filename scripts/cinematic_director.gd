@@ -105,10 +105,15 @@ func _play_intro() -> void:
 	tween.tween_property(top_bar, "offset_bottom", 0.0, 0.55)
 	tween.parallel().tween_property(bottom_bar, "offset_top", 0.0, 0.55)
 
+func get_actor_camera(actor: Node2D) -> Camera2D:
+	if not is_instance_valid(actor):
+		return null
+	return actor.get_node_or_null("PlayerCameraRig") as Camera2D
+
 func play_environment_beat(player: Node2D, focus: Vector2, caption: String, target_zoom: Vector2, pan_time: float, hold_time: float) -> void:
 	if camera_sequence_active or not is_instance_valid(player):
 		return
-	var camera := player.get_node_or_null("Camera2D") as Camera2D
+	var camera := get_actor_camera(player)
 	if camera == null:
 		return
 	camera_sequence_active = true
