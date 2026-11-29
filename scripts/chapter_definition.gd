@@ -6,6 +6,7 @@ class_name ChapterDefinition
 @export var chapter_subtitle: String = "THE SILENT STATION"
 @export var next_chapter_id: String = ""
 @export_multiline var objective: String = "OBJECTIVE  /  Open the shutter and reach the exit\nCROUCH to stay quiet  |  E at cabinets to hide"
+@export var objectives: Array[ObjectiveDefinition] = []
 @export var world_size: Vector2 = Vector2(2600.0, 720.0)
 @export var floor_y: float = 690.0
 @export var spawn_position: Vector2 = Vector2(120.0, 620.0)
@@ -35,7 +36,6 @@ class_name ChapterDefinition
 @export var cinematic_once_flag: String = "chapter_01_first_reveal_seen"
 @export_range(0.0, 1200.0, 10.0) var cinematic_reveal_noise: float = 520.0
 
-
 @export_group("Chapter Assembly")
 @export var builder_script: Script = preload("res://scripts/level_builder.gd")
 
@@ -59,4 +59,15 @@ func validate_definition() -> PackedStringArray:
 		errors.append("A chapter builder script must be assigned.")
 	if next_chapter_id == chapter_id:
 		errors.append("A chapter cannot point to itself as its next chapter.")
+
+	var objective_ids: Dictionary = {}
+	for objective_definition in objectives:
+		if not is_instance_valid(objective_definition):
+			errors.append("Chapter contains an empty objective definition.")
+			continue
+		for objective_error in objective_definition.validate_definition():
+			errors.append("Objective '%s': %s" % [objective_definition.objective_id, objective_error])
+		if objective_ids.has(objective_definition.objective_id):
+			errors.append("Duplicate objective ID '%s'." % objective_definition.objective_id)
+		objective_ids[objective_definition.objective_id] = true
 	return errors
