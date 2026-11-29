@@ -29,6 +29,7 @@ The repository's README and current source establish these existing systems:
 - Chapter exit/completion, cinematic director, chapter title presentation, letterbox bars, and failure/completion overlays.
 - Ambient dust particles and environmental presentation.
 - Central GameManager for run state, failure, completion, restart, and save/progress persistence.
+- Pause/resume overlay owned by the main scene; the main input layer and pause UI remain active while gameplay nodes use pausable process mode.
 
 ## Player character visual work
 - `scripts/player.gd` owns movement, physics, crouching, pushing, interactions, hide behavior, and traversal state.
@@ -104,3 +105,10 @@ Then open the project in Godot and press F5. The user should report the complete
 - Added a dedicated low-clearance beam near the start of Chapter 01 in `scripts/level_builder.gd`, with a warning sign so crouch-under traversal can be exercised in the actual level.
 - The beam underside is positioned to clear the crouched capsule while intersecting the standing capsule; the player's upward clearance rays should prevent standing beneath it.
 - Added the low-clearance test to README. This geometry and its interaction with the player remain unverified in Godot runtime.
+
+
+## Pause system — 2026-11-29
+- Escape toggles a pause overlay while the run is active.
+- The overlay provides Resume and Restart Checkpoint actions; R remains available as a restart shortcut.
+- Main scene input and pause UI use always-process mode, while the level builder and its gameplay descendants use pausable mode so physics, enemies, and cinematics freeze together.
+- Pause behavior is committed but still requires runtime verification in the user's Godot build.
