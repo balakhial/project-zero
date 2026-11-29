@@ -12,12 +12,14 @@ const PLAYER_MOTION_MODEL_SCRIPT = preload("res://scripts/player_motion_model.gd
 const PLAYER_VERTICAL_MOTION_MODEL_SCRIPT = preload("res://scripts/player_vertical_motion_model.gd")
 const PLAYER_IMPACT_MODEL_SCRIPT = preload("res://scripts/player_impact_model.gd")
 const PLAYER_CAMERA_RIG_SCRIPT = preload("res://scripts/player_camera_rig.gd")
+const INTERACTION_SENSOR_SCRIPT = preload("res://scripts/interaction_sensor.gd")
 
 var visuals: Node2D
 var motion_model: PlayerMotionModel
 var vertical_motion_model: PlayerVerticalMotionModel
 var impact_model: PlayerImpactModel
 var camera_rig: PlayerCameraRig
+var interaction_sensor: InteractionSensor
 var _landing_response := Vector2(0.16, 1.0)
 var body_collision: CollisionShape2D
 var body_capsule: CapsuleShape2D
@@ -68,6 +70,11 @@ func _ready() -> void:
 	var ui_layer := CanvasLayer.new()
 	ui_layer.name = "PlayerHUD"
 	add_child(ui_layer)
+
+	interaction_sensor = INTERACTION_SENSOR_SCRIPT.new() as InteractionSensor
+	interaction_sensor.name = "InteractionSensor"
+	add_child(interaction_sensor)
+	interaction_sensor.configure(self)
 
 	interaction_prompt = Label.new()
 	interaction_prompt.position = Vector2(28, 132)
@@ -231,23 +238,10 @@ func _emit_footstep_noise(delta: float) -> void:
 	_footstep_timer = 0.68 if is_crouching else 0.46
 	GameManager.report_noise(global_position, loudness)
 
-func _find_nearest_interactable() -> Node:
-	var nearest: Node
-	var nearest_distance := INF
-
-	for node in get_tree().get_nodes_in_group("interactable"):
-		if not is_instance_valid(node) or not node is Interactable:
-			continue
-		var interactable := node as Interactable
-		if not interactable.can_interact(self):
-			continue
-
-		var distance := global_position.distance_to(interactable.global_position)
-		if distance < nearest_distance:
-			nearest_distance = distance
-			nearest = interactable
-
-	return nearest
+func _find_nearest_interactable() -> Interactable:
+	if not is_instance_valid(interaction_sensor):
+		return null
+	return interaction_sensor.get_nearest_interactable()
 
 func _update_interaction_prompt() -> void:
 	_current_interactable = _find_nearest_interactable()
@@ -258,11 +252,9 @@ func _update_interaction_prompt() -> void:
 		interaction_prompt.visible = false
 
 func _interact_with_nearest() -> bool:
-	var target := _find_nearest_interactable()
-	if not is_instance_valid(target):
+	if not is_instance_valid(interaction_sensor):
 		return false
-	target.interact(self)
-	return true
+	return interaction_sensor.interact_with_nearest()
 
 func _leave_hide_spot() -> void:
 	if is_instance_valid(active_hide_spot):
